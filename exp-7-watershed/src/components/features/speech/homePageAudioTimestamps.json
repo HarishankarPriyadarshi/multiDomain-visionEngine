@@ -1,0 +1,14 @@
+{
+  "e7.home.step1.welcome.wav": [],
+  "e7.home.step2.read-instructions.wav": [],
+  "e7.home.step3.sound-mute-unmute'.wav": [],
+  "e7.home.step4.select-input-image.wav": [],
+  "e7.home.step5.upload-image.wav": [],
+  "e7.home.step6.threshold-selection.wav": [],
+  "e7.home.step7.kernel-size.wav": [],
+  "e7.home.step8.process.wav": [],
+  "e7.home.step9.action-required.wav": [],
+  "e7.home.step10.observe-output.wav": [],
+  "e7.home.step11.print-results.wav": [],
+  "e7.home.step12.proceed-to-concept.wav": []
+}

@@ -27,6 +27,7 @@ import { FiRefreshCw } from "react-icons/fi";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
 import TutorSim from "./features/tutor/TutorSim";
+import { addSimAudioToSteps } from "./features/speech/simAudio";
 import {
   appendWatershedConceptSimulation,
   downloadWatershedReport,
@@ -184,6 +185,7 @@ export default function WaterShed({
     const baseSteps = [
       {
         title: " Watershed Segmentation Simulation",
+        audioId: "e7.sim.step1.welcome.wav",
         content:
           "This guided walkthrough demonstrates the Watershed Segmentation algorithm. The algorithm treats an image as a topographic surface, floods low regions with water, and identifies watershed boundaries that separate different regions.",
         targetId: "guided-tutor-btn-sim",
@@ -192,6 +194,7 @@ export default function WaterShed({
 
       {
         title: "Instruction Panel",
+        audioId: "e7.sim.step2.instruction.wav",
         content:
           "Use the navigation arrows here to read step-by-step instructions for performing the Watershed Segmentation experiment.",
         targetId: "inst_content_container",
@@ -200,6 +203,7 @@ export default function WaterShed({
 
       {
         title: "Select Input Image",
+        audioId: "e7.sim.step3.choose-input-image.wav",
         content:
           "Select one of the predefined binary images. The selected image will be used as the input terrain for the Watershed Segmentation process.",
         targetId: "Choose_box_region",
@@ -208,6 +212,7 @@ export default function WaterShed({
       },
       {
         title: "Input Image and Terrain",
+        audioId: "e7.sim.step4.input-image.wav",
         content:
           "The selected image is displayed here. For the 3D visualization, its binary representation is converted into a simplified terrain, where foreground regions form elevated areas and background regions remain lower.",
         targetId: "original-image-temp",
@@ -217,6 +222,7 @@ export default function WaterShed({
 
       {
         title: "Reset Button",
+        audioId: "e7.sim.step5.reset.wav",
         content:
           "You can click the Reset button to return to its initial state.",
         targetId: "reset-btn",
@@ -225,6 +231,7 @@ export default function WaterShed({
 
       {
         title: "Simulation Start",
+        audioId: "e7.sim.step6.simulation-start.wav",
         content: "Click the Next button to start the simulation.",
         targetId: "next-btn",
         placement: "bottom",
@@ -234,12 +241,13 @@ export default function WaterShed({
     if (currentStep === -1) {
       baseSteps.push({
         title: "Action Required",
+        audioId: "e7.sim.step7.action-required.wav",
         content: "Please click the Next button to continue the simulation.",
         targetId: "next-btn",
         placement: "bottom",
       });
 
-      setTutorStepsSim(baseSteps);
+      setTutorStepsSim(addSimAudioToSteps(baseSteps));
       return;
     }
 
@@ -248,6 +256,7 @@ export default function WaterShed({
       baseSteps.push(
         {
           title: "Step 1: Topographic Surface Generation",
+          audioId: "e7.sim.step8.topographic-surface-generation.wav",
           content:
             "The binary image is converted into a 3D terrain representation. Foreground pixels become elevated regions, while background pixels remain at lower levels. Observe the resulting hills and plateaus, which correspond to objects that will later be separated by watershed boundaries during segmentation.",
           targetId: "water_shed",
@@ -257,6 +266,7 @@ export default function WaterShed({
 
         {
           title: "Action Required",
+          audioId: "e7.sim.step9.action-required.wav",
           content: "Click the Next button to begin the flooding process.",
           targetId: "next-btn",
           placement: "top",
@@ -264,7 +274,7 @@ export default function WaterShed({
         },
       );
 
-      setTutorStepsSim(baseSteps);
+      setTutorStepsSim(addSimAudioToSteps(baseSteps));
       return;
     }
 
@@ -273,6 +283,7 @@ export default function WaterShed({
       baseSteps.push(
         {
           title: "Step 2: Flooding Simulation",
+          audioId: "e7.sim.step10.flooding-simulation.wav",
           content:
             "Water gradually rises through the lower regions, forming catchment basins while elevated areas remain visible. This flooding process helps separate neighboring regions.",
           targetId: "water_shed",
@@ -282,6 +293,7 @@ export default function WaterShed({
 
         {
           title: "Action Required",
+          audioId: "e7.sim.step11.action-required.wav",
           content: "Click the Next button to identify watershed boundaries.",
           targetId: "next-btn",
           placement: "top",
@@ -289,7 +301,7 @@ export default function WaterShed({
         },
       );
 
-      setTutorStepsSim(baseSteps);
+      setTutorStepsSim(addSimAudioToSteps(baseSteps));
       return;
     }
 
@@ -297,6 +309,7 @@ export default function WaterShed({
     if (currentStep === 2) {
       baseSteps.push({
         title: "Step 3: Watershed Boundary Detection",
+        audioId: "e7.sim.step12.watershed-boundary-detection.wav",
         content:
           "After flooding, When neighboring catchment basins meet, watershed boundaries are established between them. The red lines indicate these boundaries and define the separation between the segmented regions.",
         targetId: "water_shed",
@@ -306,6 +319,7 @@ export default function WaterShed({
     }
     baseSteps.push({
       title: "Watershed Algo Completed",
+      audioId: "e7.sim.step13.watershed-algo-completed.wav",
       content:
         "Congratulations! You have successfully visualized terrain generation, flooding simulation, and watershed boundary detection.",
       targetId: "water_shed",
@@ -314,6 +328,7 @@ export default function WaterShed({
     });
     baseSteps.push({
       title: "Download report",
+      audioId: "e7.sim.step14.download.wav",
       content:
         "Now, You can Click the Download Report button to save a detailed report of your simulation",
       targetId: "download-report-btn-watershed",
@@ -321,8 +336,8 @@ export default function WaterShed({
       offset: [0, 10],
     });
 
-    setTutorStepsSim(baseSteps);
-  }, [currentStep, currentStep]);
+    setTutorStepsSim(addSimAudioToSteps(baseSteps));
+  }, [currentStep, setTutorStepsSim]);
 
   return (
     <OpenCvProvider>

@@ -29,8 +29,10 @@ import "react-toastify/dist/ReactToastify.css";
 
 import { OpenCvConsumer, OpenCvProvider } from "opencv-react";
 import { HomeContext } from "../context/HomeContext";
+import { SimContext } from "../context/SimContext";
 import WaterShed from "../WaterShed";
 import Tutor from "../features/tutor/Tutor";
+import { addHomePageAudioToSteps } from "../features/speech/homePageAudio";
 
 //returns a tab panel
 function TabPanel(props) {
@@ -73,6 +75,7 @@ export default function WatershedPage() {
     isTutorOpen,
     tutorStep,
   } = useContext(HomeContext);
+  const { resetTutorSim } = useContext(SimContext);
   const myProcess3Button = useRef(null);
   const [uploadedImageName, setUploadedImageName] = useState(null);
   const [isInputImageAnimationPlaying, setIsInputImageAnimationPlaying] =
@@ -269,6 +272,7 @@ export default function WatershedPage() {
 
   const handleClose4Modal = () => {
     setOpenWaterModal(false); // Close the modal
+    resetTutorSim();
     // Reset tutor state
     setIsTutorOpen(false);
     setTutorStep(0);
@@ -286,6 +290,7 @@ export default function WatershedPage() {
     const baseSteps = [
       {
         title: "Welcome",
+        audioId: "e7.home.step1.welcome.wav",
         content:
           "Welcome to the Watershed-Based Image Segmentation experiment. This simulation demonstrates how images are interpreted as topographic surfaces and segmented using the flooding principle.",
         targetId: "guided-tutor-btn",
@@ -294,6 +299,7 @@ export default function WatershedPage() {
       },
       {
         title: "Read Instructions",
+        audioId: "e7.home.step2.read-instructions.wav",
         content:
           "Click here to view detailed step-by-step instructions about how  Watershed algorithm works and how to perform each operation correctly.",
         targetId: "instruction-btn",
@@ -302,6 +308,7 @@ export default function WatershedPage() {
       },
       {
         title: "Sound Mute or Unmute",
+        audioId: "e7.home.step3.sound-mute-unmute'.wav",
         content:
           "Click this button to mute or unmute the guided audio explanation at any time during the experiment.",
         targetId: "sound-btn",
@@ -310,6 +317,7 @@ export default function WatershedPage() {
       },
       {
         title: "Select Input Image",
+        audioId: "e7.home.step4.select-input-image.wav",
         content:
           "Choose one of the sample images that will be used as the input image for Watershed segmentation, by default the first image is selected. ",
         targetId: "image-selection-zone",
@@ -318,6 +326,7 @@ export default function WatershedPage() {
       },
       {
         title: "Upload Image",
+        audioId: "e7.home.step5.upload-image.wav",
         content:
           "You may also upload your own image to observe how different image structures affect region formation and segmentation boundaries.",
         targetId: "upload-btn-zone",
@@ -326,6 +335,7 @@ export default function WatershedPage() {
       },
       {
   title: "Threshold Selection",
+  audioId: "e7.home.step6.threshold-selection.wav",
   content:
     "Set the threshold value to identify reliable foreground regions. These regions are used to generate markers, which influence how the watershed algorithm separates neighboring objects.",
   targetId: "threshold-zone",
@@ -335,6 +345,7 @@ export default function WatershedPage() {
 ,
       {
   title: "Kernel Size",
+  audioId: "e7.home.step7.kernel-size.wav",
   content:
     "Select the kernel size used during preprocessing for noise removal and background estimation. This affects marker generation and can influence the final watershed segmentation.",
   targetId: "kernel-size-zone",
@@ -343,6 +354,7 @@ export default function WatershedPage() {
 
       {
         title: "Process",
+        audioId: "e7.home.step8.process.wav",
         content:
           "Click the Process button to perform Watershed segmentation.",
         targetId: "process-button",
@@ -353,17 +365,19 @@ export default function WatershedPage() {
     if (!isImageProcessed) {
       baseSteps.push({
         title: "Action Required",
+        audioId: "e7.home.step9.action-required.wav",
         content: "Click the Process button to continue.",
         targetId: "process-button",
         placement: "top",
         offset: [0, 10],
       });
-      setTutorSteps(baseSteps);
+      setTutorSteps(addHomePageAudioToSteps(baseSteps));
       return;
     }
     baseSteps.push(
 {
   title: "Observe Output",
+  audioId: "e7.home.step10.observe-output.wav",
   content:
     "The output image shows the final result of Watershed segmentation. Internally, the image undergoes thresholding, noise removal, distance transform, and marker generation before the watershed algorithm identifies region boundaries. The highlighted boundaries separate adjacent objects and indicate the boundaries between the final segmented regions.",
   targetId: "output-image-zone",
@@ -371,6 +385,7 @@ export default function WatershedPage() {
 },
       {
         title: "Print Results",
+        audioId: "e7.home.step11.print-results.wav",
         content:
           "Click the Print button if you wish to save your experimental results for further analysis.",
         targetId: "print-button",
@@ -379,6 +394,7 @@ export default function WatershedPage() {
       },
       {
         title: "Proceed to Concept – Perform Derivative Convolution",
+        audioId: "e7.home.step12.proceed-to-concept.wav",
         content:
           "Must click the Concept button to understand the theory behind topographic surfaces, catchment basins, flooding, and watershed boundaries.",
         targetId: "concept-button",
@@ -386,7 +402,7 @@ export default function WatershedPage() {
         offset: [-60, 12],
       },
     );
-    setTutorSteps(baseSteps);
+    setTutorSteps(addHomePageAudioToSteps(baseSteps));
   }, [setTutorSteps, isImageProcessed]);
   // Instructions list
   useEffect(() => {

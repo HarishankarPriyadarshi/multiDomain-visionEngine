@@ -1,6 +1,8 @@
 import { createContext, useState, useRef, useEffect } from "react";
 import { useMediaQuery } from "@mui/material";
 import { useSpeechController } from "../features/speech/useSpeechController";
+import { getSimAudio } from "../features/speech/simAudio";
+
 export const SimContext = createContext(null);
 
 export const SimContextProvider = ({ children }) => {
@@ -18,7 +20,7 @@ export const SimContextProvider = ({ children }) => {
   const lastSpokenKeyRef = useRef("");
   const previousPlayStateRef = useRef(true);
   const {
-    speak,
+    playAudio,
     pause,
     resume,
     stop,
@@ -32,13 +34,10 @@ export const SimContextProvider = ({ children }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setShowWelcomeSim(true);
-      speak(
-        "",
-      );
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [speak]);
+  }, []);
 
   const startTutorSim = () => {
     setTutorStepSim(0);
@@ -53,6 +52,7 @@ export const SimContextProvider = ({ children }) => {
     } else {
       setIsTutorOpenSim(false);
       setTutorStepSim(0);
+      setIsSimPlaying(false);
       stop();
     }
   };
@@ -65,6 +65,7 @@ export const SimContextProvider = ({ children }) => {
   const resetTutorSim = () => {
     setTutorStepSim(0);
     setIsTutorOpenSim(false);
+    setIsSimPlaying(false);
     stop();
   };
 
@@ -87,10 +88,15 @@ export const SimContextProvider = ({ children }) => {
     : showWelcomeSim
       ? welcomeText
       : "";
-  const activeSpeechKey = `${isTutorOpenSim ? "tutor" : showWelcomeSim ? "welcome" : "idle"}:${activeSpeechText}`;
+  const activeAudioId = isTutorOpenSim ? currentStepSim?.audioId : "";
+  const {
+    audioSrc: activeAudioSrc,
+    audioTimestamps: activeAudioTimestamps,
+  } = getSimAudio(activeAudioId);
+  const activeSpeechKey = `${isTutorOpenSim ? "tutor" : showWelcomeSim ? "welcome" : "idle"}:${activeAudioId}:${activeSpeechText}`;
 
   const handleSpeechToggleSim = () => {
-    if (!activeSpeechText) {
+    if (!activeSpeechText || !activeAudioSrc) {
       return;
     }
 
@@ -100,9 +106,10 @@ export const SimContextProvider = ({ children }) => {
       setIsSimPlaying(true);
     } else {
       // If neither speaking nor paused (e.g. finished or not started)
-      // Reset the key ref to force a fresh speak() call in the useEffect
+      // Reset the key ref so the current recording can be replayed.
       lastSpokenKeyRef.current = "";
       setIsSimPlaying(true);
+      void playAudio(activeAudioSrc, activeSpeechText, activeAudioTimestamps);
     }
   };
 
@@ -113,20 +120,27 @@ export const SimContextProvider = ({ children }) => {
       lastSpokenKeyRef.current = ""; // Reset when key changes
     }
 
-    if (!activeSpeechText || !isSimPlaying || isPaused) {
+    if (
+      !activeSpeechText ||
+      !activeAudioSrc ||
+      !isSimPlaying ||
+      isPaused
+    ) {
       return;
     }
 
     if (lastSpokenKeyRef.current !== activeSpeechKey) {
-      speak(activeSpeechText);
       lastSpokenKeyRef.current = activeSpeechKey;
+      void playAudio(activeAudioSrc, activeSpeechText, activeAudioTimestamps);
     }
   }, [
+    activeAudioSrc,
+    activeAudioTimestamps,
     activeSpeechKey,
     activeSpeechText,
     isPaused,
     isSimPlaying,
-    speak,
+    playAudio,
     stop,
   ]);
 
@@ -148,7 +162,6 @@ export const SimContextProvider = ({ children }) => {
     <SimContext.Provider
       value={{
         isMobile,
-        speak,
         pause,
         resume,
         stop,

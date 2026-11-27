@@ -13,16 +13,15 @@ export const TutorSim = () => {
   const {
     isMobile,
     isTutorOpenSim,
-    setIsTutorOpenSim,
     showWelcomeSim,
     setShowWelcomeSim,
     tutorBtnRefSim,
     startTutorSim,
+    resetTutorSim,
     handleTutorNextSim,
     handleTutorBackSim,
     tutorStepsSim,
     tutorStepSim,
-    setTutorStepSim,
     prevStepSim,
     computedStepSim,
     sentences,
@@ -202,9 +201,7 @@ export const TutorSim = () => {
                 <Button
                   size="small"
                   onClick={() => {
-                    setIsTutorOpenSim(false);
-                    setTutorStepSim(0);
-                    stop();
+                    resetTutorSim();
                   }}
                   sx={{
                     color: "#666",
