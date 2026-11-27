@@ -77,6 +77,7 @@ export default function WatershedPage() {
   } = useContext(HomeContext);
   const { resetTutorSim } = useContext(SimContext);
   const myProcess3Button = useRef(null);
+  const shouldStartOutputTutorRef = useRef(false);
   const [uploadedImageName, setUploadedImageName] = useState(null);
   const [isInputImageAnimationPlaying, setIsInputImageAnimationPlaying] =
     useState(false);
@@ -195,7 +196,13 @@ export default function WatershedPage() {
 
     // Show result
     cv.imshow("finalImage", img);
+    shouldStartOutputTutorRef.current = !isTutorOpen && !isImageProcessed;
     setIsImageProcessed(true);
+    if (!isTutorOpen && isImageProcessed) {
+      setShowWelcome(false);
+      setTutorStep(8);
+      setIsTutorOpen(true);
+    }
     setIsAnimationPlaying(true);
     setTimeout(() => {
       setIsAnimationPlaying(false);
@@ -403,7 +410,19 @@ export default function WatershedPage() {
       },
     );
     setTutorSteps(addHomePageAudioToSteps(baseSteps));
-  }, [setTutorSteps, isImageProcessed]);
+    if (isImageProcessed && shouldStartOutputTutorRef.current) {
+      shouldStartOutputTutorRef.current = false;
+      setShowWelcome(false);
+      setTutorStep(8);
+      setIsTutorOpen(true);
+    }
+  }, [
+    setTutorSteps,
+    isImageProcessed,
+    setShowWelcome,
+    setTutorStep,
+    setIsTutorOpen,
+  ]);
   // Instructions list
   useEffect(() => {
     setInstructionsList({
@@ -476,7 +495,7 @@ export default function WatershedPage() {
             <Button
               id="guided-tutor-btn"
               ref={tutorBtnRef}
-              onClick={startTutor}
+              onClick={() => startTutor()}
             >
               {isMobile ? "Tutor" : "Guided Tutor"}
             </Button>

@@ -1,6 +1,6 @@
 import "../region_animation.css";
 import "../App.css";
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState, useContext, useRef } from "react";
 import { OpenCvProvider } from "opencv-react";
 import divide from "../assets/images/divide_sign.png";
 import multiply from "../assets/images/x_sign.png";
@@ -41,6 +41,7 @@ export default function WaterShed({
   const [original, setOriginal] = useState(null);
   const [imageAnimateKey, setImageAnimateKey] = useState(0);
   const [currentStep, setCurrentStep] = useState(-1);
+  const shouldStartTerrainTutorRef = useRef(false);
   const [isVisible, setIsVisible] = useState(false);
   const imageNames = ["Plus", "Minus", "Multiply", "Divide"];
   function handleImage(x) {
@@ -105,12 +106,17 @@ export default function WaterShed({
   }, []);
 
   function handleNextStep() {
+    shouldStartTerrainTutorRef.current =
+      currentStep === -1 && !isTutorOpenSim;
     setCurrentStep((prev) => Math.min(2, prev + 1));
     setIsVisible(true);
   }
   function handleRefresh() {
     setCurrentStep(-1);
     setIsVisible(false);
+    if (isTutorOpenSim && tutorStepSim >= 6) {
+      setTutorStepSim(6);
+    }
   }
   function handlePreviousStep() {
     setCurrentStep((prev) => Math.max(0, prev - 1));
@@ -179,6 +185,12 @@ export default function WaterShed({
     isPaused,
     setTutorStepsSim,
     resetTutorSim,
+    isTutorOpenSim,
+    tutorStepSim,
+    setIsTutorOpenSim,
+    setIsSimPlaying,
+    setTutorStepSim,
+    setShowWelcomeSim,
   } = useContext(SimContext);
 
   useEffect(() => {
@@ -275,6 +287,13 @@ export default function WaterShed({
       );
 
       setTutorStepsSim(addSimAudioToSteps(baseSteps));
+      if (shouldStartTerrainTutorRef.current) {
+        shouldStartTerrainTutorRef.current = false;
+        setShowWelcomeSim(false);
+        setIsTutorOpenSim(true);
+        setIsSimPlaying(true);
+        setTutorStepSim(6);
+      }
       return;
     }
 
@@ -337,7 +356,14 @@ export default function WaterShed({
     });
 
     setTutorStepsSim(addSimAudioToSteps(baseSteps));
-  }, [currentStep, setTutorStepsSim]);
+  }, [
+    currentStep,
+    setTutorStepsSim,
+    setIsTutorOpenSim,
+    setIsSimPlaying,
+    setShowWelcomeSim,
+    setTutorStepSim,
+  ]);
 
   return (
     <OpenCvProvider>
@@ -350,7 +376,7 @@ export default function WaterShed({
               display: "flex",
             }}
           >
-            {isMobile ? "Simulation" : "Waterhed Algorithm"}
+            {isMobile ? "Simulation" : "Watershed Algorithm"}
           </div>
           <div
             style={{
@@ -374,7 +400,7 @@ export default function WaterShed({
                 padding: "5px 15px",
                 height: "40px",
               }}
-              onClick={startTutorSim}
+              onClick={() => startTutorSim()}
             >
               {isMobile ? "Tutor" : "Guided Tutor"}
             </Button>
