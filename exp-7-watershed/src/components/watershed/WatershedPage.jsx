@@ -78,11 +78,19 @@ export default function WatershedPage() {
   const { resetTutorSim } = useContext(SimContext);
   const myProcess3Button = useRef(null);
   const shouldStartOutputTutorRef = useRef(false);
+  const uploadedImageUrlsRef = useRef([]);
   const [uploadedImageName, setUploadedImageName] = useState(null);
   const [isInputImageAnimationPlaying, setIsInputImageAnimationPlaying] =
     useState(false);
   const [isImageProcessed, setIsImageProcessed] = useState(false);
   const [isAnimationPlaying, setIsAnimationPlaying] = useState(false);
+  const [processingSteps, setProcessingSteps] = useState([]);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+
+  useEffect(
+    () => () => uploadedImageUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)),
+    [],
+  );
 
   const notifyS = (msg) => {
     toast.success(msg, {
@@ -120,82 +128,178 @@ export default function WatershedPage() {
   const [threshold, setThreshold] = useState(0.1);
   const [kernelSize, setKernelSize] = useState("3");
 
+  const stageDetails = [
+    ["Original Input Image", "The original image selected or uploaded for watershed segmentation."],
+    ["Grayscale Conversion", "Converts the color image into grayscale to simplify image processing."],
+    ["Otsu's Thresholding", "Separates foreground objects from the background using automatic threshold selection."],
+    ["Morphological Opening", "Removes small noise particles using erosion followed by dilation."],
+    ["Distance Transform", "Calculates the distance of foreground pixels from the nearest background pixels to identify object centers."],
+    ["Sure Foreground", "Identifies reliable foreground regions using thresholding of the normalized distance map."],
+    ["Sure Background", "Uses dilation to estimate the background regions surrounding the foreground objects."],
+    ["Unknown Region", "Identifies uncertain pixels by subtracting the sure foreground from the sure background."],
+    ["Marker Generation and Labeling", "Assigns unique labels to connected foreground components and prepares markers for watershed segmentation."],
+    ["Final Watershed Segmentation", "Separates touching objects and highlights the detected watershed boundaries in red."],
+  ];
+  const previousStepButtonSx = {
+    width: "48%",
+    minWidth: "110px",
+    height: "42px",
+    borderRadius: "8px",
+    borderColor: "#64748B",
+    backgroundColor: "#64748B",
+    color: "#FFFFFF",
+    fontWeight: 700,
+    "&:hover": { backgroundColor: "#475569", borderColor: "#475569" },
+    "&.Mui-disabled": {
+      borderColor: "#CBD5E1",
+      backgroundColor: "#CBD5E1",
+      color: "#64748B",
+      opacity: 1,
+    },
+  };
+  const nextStepButtonSx = {
+    width: "48%",
+    minWidth: "110px",
+    height: "42px",
+    borderRadius: "8px",
+    borderColor: "#1D4ED8",
+    backgroundColor: "#1D4ED8",
+    color: "#FFFFFF",
+    fontWeight: 700,
+    "&:hover": { backgroundColor: "#1E40AF", borderColor: "#1E40AF" },
+    "&.Mui-disabled": {
+      borderColor: "#BFDBFE",
+      backgroundColor: "#BFDBFE",
+      color: "#1E40AF",
+      opacity: 1,
+    },
+  };
+
+  const matToDataUrl = (mat) => {
+    const canvas = document.createElement("canvas");
+    cv.imshow(canvas, mat);
+    return canvas.toDataURL("image/png");
+  };
+
+  const markersToDataUrl = (markers) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = markers.cols;
+    canvas.height = markers.rows;
+    const imageData = canvas.getContext("2d").createImageData(markers.cols, markers.rows);
+    for (let row = 0; row < markers.rows; row++) {
+      for (let col = 0; col < markers.cols; col++) {
+        const label = markers.intPtr(row, col)[0];
+        const offset = (row * markers.cols + col) * 4;
+        imageData.data[offset] = label === 0 ? 0 : (label * 67 + 53) % 256;
+        imageData.data[offset + 1] = label === 0 ? 0 : (label * 131 + 97) % 256;
+        imageData.data[offset + 2] = label === 0 ? 0 : (label * 193 + 151) % 256;
+        imageData.data[offset + 3] = 255;
+      }
+    }
+    canvas.getContext("2d").putImageData(imageData, 0, 0);
+    return canvas.toDataURL("image/png");
+  };
+
   function watershedSegmentation() {
-    let imgElement = document.getElementById("inputImage");
-    let img = cv.imread(imgElement);
+    const imageElement = document.getElementById("inputImage");
+    if (!imageElement || !window.cv) return;
+    const mats = [];
+    const keep = (mat) => (mats.push(mat), mat);
+    let activeStage = "initialization";
+    try {
+      const img = keep(cv.imread(imageElement));
+      const gray = keep(new cv.Mat());
+      const binary = keep(new cv.Mat());
+      const opened = keep(new cv.Mat());
+      const dist = keep(new cv.Mat());
+      const sureFgFloat = keep(new cv.Mat());
+      const sureFg = keep(new cv.Mat());
+      const sureBg = keep(new cv.Mat());
+      const unknown = keep(new cv.Mat());
+      const markers = keep(new cv.Mat());
+      const markers32S = keep(new cv.Mat());
+      const watershedImage = keep(new cv.Mat());
 
-    // Convert to grayscale
-    let gray = new cv.Mat();
-    cv.cvtColor(img, gray, cv.COLOR_RGBA2GRAY);
+      const steps = [];
+      const capture = (index, mat) => {
+        const [title, explanation] = stageDetails[index];
+        steps.push({ title, explanation, imageUrl: matToDataUrl(mat) });
+      };
 
-    // Apply threshold to get binary image
-    let binary = new cv.Mat();
-    cv.threshold(gray, binary, 0, 255, cv.THRESH_BINARY_INV + cv.THRESH_OTSU);
+      activeStage = "Original Input Image";
+      capture(0, img);
+      activeStage = "Grayscale Conversion";
+      cv.cvtColor(img, gray, cv.COLOR_RGBA2GRAY);
+      capture(1, gray);
+      activeStage = "Otsu's Thresholding";
+      cv.threshold(gray, binary, 0, 255, cv.THRESH_BINARY_INV + cv.THRESH_OTSU);
+      capture(2, binary);
 
-    // Noise removal via morphological opening
-    let kernel = cv.getStructuringElement(
-      cv.MORPH_RECT,
-      new cv.Size(parseInt(kernelSize), parseInt(kernelSize)),
-    );
-    cv.morphologyEx(binary, binary, cv.MORPH_OPEN, kernel);
+      const kernel = keep(cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(Number(kernelSize), Number(kernelSize))));
+      activeStage = "Morphological Opening";
+      cv.morphologyEx(binary, opened, cv.MORPH_OPEN, kernel);
+      capture(3, opened);
 
-    // Compute distance transform
-    let dist = new cv.Mat();
-    cv.distanceTransform(binary, dist, cv.DIST_L2, 5);
-    cv.normalize(dist, dist, 0, 1, cv.NORM_MINMAX);
+      activeStage = "Distance Transform";
+      cv.distanceTransform(opened, dist, cv.DIST_L2, 5);
+      cv.normalize(dist, dist, 0, 1, cv.NORM_MINMAX);
+      const distanceView = keep(new cv.Mat());
+      dist.convertTo(distanceView, cv.CV_8U, 255);
+      capture(4, distanceView);
 
-    // Threshold distance transform to get sure foreground
-    let sureFg = new cv.Mat();
-    cv.threshold(dist, sureFg, parseFloat(threshold), 1, cv.THRESH_BINARY);
+      activeStage = "Sure Foreground";
+      cv.threshold(dist, sureFgFloat, Number(threshold), 1, cv.THRESH_BINARY);
+      sureFgFloat.convertTo(sureFg, cv.CV_8U, 255);
+      capture(5, sureFg);
 
-    // Convert foreground to 8-bit
-    sureFg.convertTo(sureFg, cv.CV_8U);
+      activeStage = "Sure Background";
+      cv.dilate(opened, sureBg, kernel);
+      capture(6, sureBg);
+      activeStage = "Unknown Region";
+      cv.subtract(sureBg, sureFg, unknown);
+      capture(7, unknown);
 
-    // Get sure background by dilating binary image
-    let sureBg = new cv.Mat();
-    cv.dilate(binary, sureBg, kernel);
-
-    // Subtract sure foreground from sure background to get unknown region
-    let unknown = new cv.Mat();
-    cv.subtract(sureBg, sureFg, unknown);
-
-    // Label markers
-    let markers = new cv.Mat();
-    let numLabels = cv.connectedComponents(sureFg, markers);
-
-    // Add 1 to markers everywhere except the unknown region
-    for (let i = 0; i < markers.rows; i++) {
-      for (let j = 0; j < markers.cols; j++) {
-        if (unknown.ucharAt(i, j) === 255) {
-          markers.intPtr(i, j)[0] = 0;
-        } else {
-          markers.intPtr(i, j)[0] += 1;
+      activeStage = "Marker Generation and Labeling";
+      cv.connectedComponents(sureFg, markers);
+      for (let row = 0; row < markers.rows; row++) {
+        for (let col = 0; col < markers.cols; col++) {
+          markers.intPtr(row, col)[0] = unknown.ucharAt(row, col) === 255 ? 0 : markers.intPtr(row, col)[0] + 1;
         }
       }
-    }
+      const [markerTitle, markerExplanation] = stageDetails[8];
+      steps.push({
+        title: markerTitle,
+        explanation: markerExplanation,
+        imageUrl: markersToDataUrl(markers),
+      });
 
-    // Convert to 32S for watershed
-    let markers32S = new cv.Mat();
-    markers.convertTo(markers32S, cv.CV_32S);
-
-    // Convert img to BGR (required for watershed)
-    cv.cvtColor(img, img, cv.COLOR_RGBA2BGR);
-    cv.watershed(img, markers32S);
-
-    // Draw watershed boundaries (boundaries become red)
-    for (let i = 0; i < markers32S.rows; i++) {
-      for (let j = 0; j < markers32S.cols; j++) {
-        if (markers32S.intPtr(i, j)[0] === -1) {
-          // Watershed boundary
-          img.ucharPtr(i, j)[0] = 255; // Blue
-          img.ucharPtr(i, j)[1] = 0; // Green
-          img.ucharPtr(i, j)[2] = 0; // Red
+      activeStage = "Final Watershed Segmentation";
+      cv.cvtColor(img, watershedImage, cv.COLOR_RGBA2BGR);
+      // Keep the explicit conversion used by the original implementation:
+      // watershed requires a single-channel, signed 32-bit marker image.
+      markers.convertTo(markers32S, cv.CV_32S);
+      cv.watershed(watershedImage, markers32S);
+      for (let row = 0; row < markers32S.rows; row++) {
+        for (let col = 0; col < markers32S.cols; col++) {
+          if (markers32S.intPtr(row, col)[0] === -1) {
+            watershedImage.ucharPtr(row, col)[0] = 0;
+            watershedImage.ucharPtr(row, col)[1] = 0;
+            watershedImage.ucharPtr(row, col)[2] = 255;
+          }
         }
       }
+      capture(9, watershedImage);
+      setProcessingSteps(steps);
+      // The original image is already displayed in the Input Image box.
+      // Begin output navigation at grayscale conversion (Step 2 of 10).
+      setCurrentStepIndex(1);
+    } catch (error) {
+      console.error(`Watershed segmentation failed during ${activeStage}`, error);
+      return;
+    } finally {
+      mats.forEach((mat) => mat.delete());
     }
 
-    // Show result
-    cv.imshow("finalImage", img);
     shouldStartOutputTutorRef.current = !isTutorOpen && !isImageProcessed;
     setIsImageProcessed(true);
     if (!isTutorOpen && isImageProcessed) {
@@ -208,18 +312,6 @@ export default function WatershedPage() {
       setIsAnimationPlaying(false);
     }, 1000);
     notifyS("Process Completed !!");
-    // myProcess3Button.current.disabled=true
-    // Cleanup
-    img.delete();
-    gray.delete();
-    binary.delete();
-    kernel.delete();
-    dist.delete();
-    sureFg.delete();
-    sureBg.delete();
-    unknown.delete();
-    markers.delete();
-    markers32S.delete();
   }
 
   //sets variable which defines which tab is active
@@ -237,6 +329,8 @@ export default function WatershedPage() {
 
   const handleImageChange = (event) => {
     setIsImageProcessed(false);
+    setProcessingSteps([]);
+    setCurrentStepIndex(0);
     // Reset tutor step if it's beyond the base steps (index 8 is Action Required)
     if (isTutorOpen && tutorStep >= 8) {
       setTutorStep(8);
@@ -250,6 +344,7 @@ export default function WatershedPage() {
       }, 1200);
       // Create a URL for the image file
       const imageUrl = URL.createObjectURL(file);
+      uploadedImageUrlsRef.current.push(imageUrl);
 
       // Add the new image to the state
       setImages((prevImages) => {
@@ -265,6 +360,8 @@ export default function WatershedPage() {
 
   const handleImageClick = (index) => {
     setIsImageProcessed(false);
+    setProcessingSteps([]);
+    setCurrentStepIndex(0);
     // Reset tutor step if it's beyond the base steps (index 8 is Action Required)
     if (isTutorOpen && tutorStep >= 7) {
       setTutorStep(8);
@@ -385,8 +482,7 @@ export default function WatershedPage() {
 {
   title: "Observe Output",
   audioId: "e7.home.step10.observe-output.wav",
-  content:
-    "The output image shows the final result of Watershed segmentation. Internally, the image undergoes thresholding, noise removal, distance transform, and marker generation before the watershed algorithm identifies region boundaries. The highlighted boundaries separate adjacent objects and indicate the boundaries between the final segmented regions.",
+  content:"  The Input Image box shows Step 1. In the Output Image box, use Next and Previous to explore the remaining Watershed processing stages, from grayscale conversion through the final segmented result with highlighted region boundaries.",
   targetId: "output-image-zone",
   placement: "top",
 },
@@ -430,8 +526,9 @@ export default function WatershedPage() {
         "Step 1: Select an image from the available options or upload one using the Upload File button.",
         "Step 2: Set the Threshold.",
         "Step 3: Select the Kernel Shape.",
-        "Step 4: Click the Process button to continue.",
-        "Step 5: Click the Print button to print the result.",
+        "Step 4: Click the Process button to generate the Watershed processing stages.",
+        "Step 5: Use the Next and Previous buttons in the Output Image box to review each stage of the Watershed processing until you get the final segmented result.",
+        "Step 6: Click the Print button to print the result.",
         "Note: Click the Concept button to get a detailed explanation.",
       ],
     });
@@ -976,14 +1073,74 @@ export default function WatershedPage() {
                           alignItems: "center",
                         }}
                       >
-                        <canvas
-                          style={{
-                            display: isImageProcessed ? "block" : "none",
-                            minHeight: "190px",
-                          }}
-                          id="finalImage"
-                          alt="Output Image"
-                        />
+                        {isImageProcessed && processingSteps[currentStepIndex] && (
+                          <>
+                            <h4
+                              style={{
+                                color: "#1D2A6D",
+                                margin: "0 0 2px",
+                                textAlign: "center",
+                              }}
+                            >
+                              {processingSteps[currentStepIndex].title}
+                            </h4>
+                            <p
+                              style={{
+                                margin: "0 0 10px",
+                                color: "#555",
+                                fontSize: "0.85rem",
+                              }}
+                            >
+                              Step {currentStepIndex} of {processingSteps.length - 1}
+                            </p>
+                            <img
+                              src={processingSteps[currentStepIndex].imageUrl}
+                              alt={processingSteps[currentStepIndex].title}
+                              style={{
+                                maxWidth: "100%",
+                                minHeight: "190px",
+                                objectFit: "contain",
+                              }}
+                            />
+                            <p
+                              style={{
+                                margin: "10px 0",
+                                color: "#444",
+                                fontSize: "0.85rem",
+                                textAlign: "center",
+                              }}
+                            >
+                              {processingSteps[currentStepIndex].explanation}
+                            </p>
+                            <div
+                              style={{
+                                display: "flex",
+                                width: "100%",
+                                justifyContent: "space-between",
+                                gap: "10px",
+                              }}
+                            >
+                              <Button
+                                className="tool_btn"
+                                disabled={currentStepIndex <= 1}
+                                onClick={() => setCurrentStepIndex((index) => index - 1)}
+                                variant="contained"
+                                sx={previousStepButtonSx}
+                              >
+                                Previous
+                              </Button>
+                              <Button
+                                className="tool_btn"
+                                disabled={currentStepIndex === processingSteps.length - 1}
+                                onClick={() => setCurrentStepIndex((index) => index + 1)}
+                                variant="contained"
+                                sx={nextStepButtonSx}
+                              >
+                                Next
+                              </Button>
+                            </div>
+                          </>
+                        )}
                         {isImageProcessed === false && (
                           <div className="process-message-container">
                             <div className="placeholder-content">
@@ -1025,7 +1182,7 @@ export default function WatershedPage() {
                     alignContent: "center",
                   }}
                 >
-                  <Button
+               <Button
                     id="process-button"
                     ref={myProcess3Button}
                     class="tool_btn"
