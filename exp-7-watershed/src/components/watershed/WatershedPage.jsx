@@ -59,6 +59,7 @@ export default function WatershedPage() {
     setIsInstructionOpen,
     setInstructionsList,
     setTutorSteps,
+    tutorSteps,
     startTutor,
     handleSpeechToggle,
     tutorBtnRef,
@@ -70,6 +71,7 @@ export default function WatershedPage() {
     closeInstructions,
     setIsTutorOpen,
     setTutorStep,
+    setPrevStep,
     setShowWelcome,
     stop,
     isTutorOpen,
@@ -119,7 +121,7 @@ export default function WatershedPage() {
 
   const exp3 = () => {
     setOpenWaterModal(true);
-        setIsTutorOpen(false);
+    setIsTutorOpen(false);
     setTutorStep(0);
     setShowWelcome(false);
     stop();
@@ -282,9 +284,9 @@ export default function WatershedPage() {
       for (let row = 0; row < markers32S.rows; row++) {
         for (let col = 0; col < markers32S.cols; col++) {
           if (markers32S.intPtr(row, col)[0] === -1) {
-            watershedImage.ucharPtr(row, col)[0] = 0;
+            watershedImage.ucharPtr(row, col)[0] = 255;
             watershedImage.ucharPtr(row, col)[1] = 0;
-            watershedImage.ucharPtr(row, col)[2] = 255;
+            watershedImage.ucharPtr(row, col)[2] = 0;
           }
         }
       }
@@ -374,6 +376,32 @@ export default function WatershedPage() {
     setImageName(`Sample ${index + 1}`);
   };
 
+  const navigateOutputStep = (direction) => {
+    const nextStepIndex = currentStepIndex + direction;
+    if (nextStepIndex < 1 || nextStepIndex >= processingSteps.length) {
+      return;
+    }
+
+    setCurrentStepIndex(nextStepIndex);
+
+    const currentTutorStep = tutorSteps[tutorStep];
+    const isOutputTutorStep = currentTutorStep?.targetId === "output-image-zone";
+    const isOutputActionRequired =
+      currentTutorStep?.title === "Action Required" &&
+      currentTutorStep?.targetId === "next-button";
+    if (isTutorOpen && (isOutputTutorStep || isOutputActionRequired)) {
+      const nextTutorStep = tutorSteps.findIndex(
+        (step) =>
+          step.targetId === "output-image-zone" &&
+          step.title === processingSteps[nextStepIndex]?.title,
+      );
+      if (nextTutorStep !== -1) {
+        setPrevStep(tutorStep);
+        setTutorStep(nextTutorStep);
+      }
+    }
+  };
+
   const handleClose4Modal = () => {
     setOpenWaterModal(false); // Close the modal
     resetTutorSim();
@@ -438,23 +466,23 @@ export default function WatershedPage() {
         offset: [-35, 22],
       },
       {
-  title: "Threshold Selection",
-  audioId: "e7.home.step6.threshold-selection.wav",
-  content:
-    "Set the threshold value to identify reliable foreground regions. These regions are used to generate markers, which influence how the watershed algorithm separates neighboring objects.",
-  targetId: "threshold-zone",
-  placement: "right",
-  offset: [0, 10],
-}
-,
+        title: "Threshold Selection",
+        audioId: "e7.home.step6.threshold-selection.wav",
+        content:
+          "Set the threshold value to identify reliable foreground regions. These regions are used to generate markers, which influence how the watershed algorithm separates neighboring objects.",
+        targetId: "threshold-zone",
+        placement: "right",
+        offset: [0, 10],
+      }
+      ,
       {
-  title: "Kernel Size",
-  audioId: "e7.home.step7.kernel-size.wav",
-  content:
-    "Select the kernel size used during preprocessing for noise removal and background estimation. This affects marker generation and can influence the final watershed segmentation.",
-  targetId: "kernel-size-zone",
-  placement: "bottom",
-},
+        title: "Kernel Size",
+        audioId: "e7.home.step7.kernel-size.wav",
+        content:
+          "Select the kernel size used during preprocessing for noise removal and background estimation. This affects marker generation and can influence the final watershed segmentation.",
+        targetId: "kernel-size-zone",
+        placement: "bottom",
+      },
 
       {
         title: "Process",
@@ -479,13 +507,79 @@ export default function WatershedPage() {
       return;
     }
     baseSteps.push(
-{
-  title: "Observe Output",
-  audioId: "e7.home.step10.observe-output.wav",
-  content:"  The Input Image box shows Step 1. In the Output Image box, use Next and Previous to explore the remaining Watershed processing stages, from grayscale conversion through the final segmented result with highlighted region boundaries.",
-  targetId: "output-image-zone",
-  placement: "top",
-},
+  {
+    title: "Grayscale Conversion",
+    audioId: "e7.home.step10.observe-output.wav",
+    content: "Observe how the original color image is converted into grayscale to simplify further processing.",
+    targetId: "output-image-zone",
+    placement: "top",
+  },
+  {
+    title: "Otsu's Thresholding",
+    audioId: "e7.home.step10.observe-output.wav",
+    content: "Observe how Otsu's method separates foreground objects from the background to create a binary image.",
+    targetId: "output-image-zone",
+    placement: "top",
+  },
+  {
+    title: "Morphological Opening",
+    audioId: "e7.home.step10.observe-output.wav",
+    content: "Observe how morphological opening removes small noise particles from the binary image.",
+    targetId: "output-image-zone",
+    placement: "top",
+  },
+  {
+    title: "Distance Transform",
+    audioId: "e7.home.step10.observe-output.wav",
+    content: "Observe how the distance transform calculates the distance of foreground pixels from the nearest background pixels.",
+    targetId: "output-image-zone",
+    placement: "top",
+  },
+  {
+    title: "Sure Foreground",
+    audioId: "e7.home.step10.observe-output.wav",
+    content: "Observe how thresholding identifies the reliable foreground regions representing the centers of objects.",
+    targetId: "output-image-zone",
+    placement: "top",
+  },
+  {
+    title: "Sure Background",
+    audioId: "e7.home.step10.observe-output.wav",
+    content: "Observe how dilation expands the foreground regions to estimate the sure background.",
+    targetId: "output-image-zone",
+    placement: "top",
+  },
+  {
+    title: "Unknown Region",
+    audioId: "e7.home.step10.observe-output.wav",
+    content: "Observe how the uncertain region is identified by subtracting the sure foreground from the sure background.",
+    targetId: "output-image-zone",
+    placement: "top",
+  },
+  {
+    title: "Marker Generation and Labeling",
+    audioId: "e7.home.step10.observe-output.wav",
+    content: "Observe how connected components are labeled to generate markers for watershed segmentation.",
+    targetId: "output-image-zone",
+    placement: "top",
+  },
+  {
+    title: "Final Watershed Segmentation",
+    audioId: "e7.home.step10.observe-output.wav",
+    content: "Observe how the watershed algorithm separates neighboring objects and highlights their boundaries in red.",
+    targetId: "output-image-zone",
+    placement: "top",
+  }
+)
+    baseSteps.push({
+      title: "Action Required",
+      audioId: "e7.home.step9.action-required.wav",
+      content: "Click the next button to continue.",
+      targetId: "next-button",
+      placement: "bottom",
+      offset: [0, 10],
+    });
+    baseSteps.push(
       {
         title: "Print Results",
         audioId: "e7.home.step11.print-results.wav",
@@ -748,7 +842,7 @@ export default function WatershedPage() {
                         </h4>
 
                         <div
-                        id="image-selection-zone"
+                          id="image-selection-zone"
                           className="image-grid"
                           sx={{
                             width: "100%",
@@ -868,7 +962,7 @@ export default function WatershedPage() {
                         </h4>
 
                         <Slider
-                        id="threshold-zone"
+                          id="threshold-zone"
                           value={threshold}
                           onChange={(e, newValue) => setThreshold(newValue)}
                           step={0.1}
@@ -1123,16 +1217,17 @@ export default function WatershedPage() {
                               <Button
                                 className="tool_btn"
                                 disabled={currentStepIndex <= 1}
-                                onClick={() => setCurrentStepIndex((index) => index - 1)}
+                                onClick={() => navigateOutputStep(-1)}
                                 variant="contained"
                                 sx={previousStepButtonSx}
                               >
                                 Previous
                               </Button>
                               <Button
+                                id="next-button"
                                 className="tool_btn"
                                 disabled={currentStepIndex === processingSteps.length - 1}
-                                onClick={() => setCurrentStepIndex((index) => index + 1)}
+                                onClick={() => navigateOutputStep(1)}
                                 variant="contained"
                                 sx={nextStepButtonSx}
                               >
@@ -1182,7 +1277,7 @@ export default function WatershedPage() {
                     alignContent: "center",
                   }}
                 >
-               <Button
+                  <Button
                     id="process-button"
                     ref={myProcess3Button}
                     class="tool_btn"

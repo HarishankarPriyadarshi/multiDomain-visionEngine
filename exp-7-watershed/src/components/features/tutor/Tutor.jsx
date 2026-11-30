@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, { useContext, useEffect } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Grow from "@mui/material/Grow";
@@ -24,6 +24,7 @@ export const Tutor = () => {
     tutorStep,
     setTutorStep,
     prevStep,
+    setPrevStep,
     computedStep,
     sentences,
     currentSentenceIndex,
@@ -76,15 +77,44 @@ export const Tutor = () => {
       targetElement.classList.remove("tutor-highlight");
     };
   }, [isTutorOpen, tutorStep, tutorSteps]);
-  // if action required then no next bt
-  const [isActionRequired, setIsActionRequired] = useState(false);
-  useEffect(() => {
-    if (tutorSteps[tutorStep]?.title === "Action Required") {
-      setIsActionRequired(true);
-    } else {
-      setIsActionRequired(false);
+  const isActionRequired = tutorSteps[tutorStep]?.title === "Action Required";
+
+  const handleTutorNextClick = () => {
+    if (tutorSteps[tutorStep]?.targetId === "output-image-zone") {
+      const actionRequiredStep = tutorSteps.findIndex(
+        (step) =>
+          step.title === "Action Required" && step.targetId === "next-button",
+      );
+      if (actionRequiredStep !== -1) {
+        const nextTutorStep =
+          tutorStep === actionRequiredStep - 1
+            ? actionRequiredStep + 1
+            : actionRequiredStep;
+        if (nextTutorStep < tutorSteps.length) {
+          setPrevStep(tutorStep);
+          setTutorStep(nextTutorStep);
+          return;
+        }
+      }
     }
-  }, [tutorStep, tutorSteps]);
+
+    handleTutorNext();
+  };
+
+  const handleTutorBackClick = () => {
+    const previousTutorStep = tutorSteps[tutorStep - 1];
+    if (
+      tutorSteps[tutorStep]?.targetId === "print-button" &&
+      previousTutorStep?.title === "Action Required" &&
+      previousTutorStep?.targetId === "next-button"
+    ) {
+      setPrevStep(tutorStep);
+      setTutorStep(tutorStep - 2);
+      return;
+    }
+
+    handleTutorBack();
+  };
 
   return (
     <div>
@@ -213,10 +243,10 @@ export const Tutor = () => {
                   Exit
                 </Button>
                 <Box sx={{ flexGrow: 1 }} />
-                {tutorStep > 0 && (
+                {tutorStep > 0 && !isActionRequired && (
                   <Button
                     size="small"
-                    onClick={handleTutorBack}
+                    onClick={handleTutorBackClick}
                     variant="outlined"
                   >
                     Back
@@ -226,7 +256,7 @@ export const Tutor = () => {
                   <Button
                     variant="contained"
                     size="small"
-                    onClick={handleTutorNext}
+                    onClick={handleTutorNextClick}
                     sx={{ backgroundColor: "#1D2A6D" }}
                   >
                     {tutorStep === tutorSteps.length - 1 ? "Finish" : "Next"}
