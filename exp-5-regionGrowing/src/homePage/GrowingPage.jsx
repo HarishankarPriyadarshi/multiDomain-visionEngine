@@ -889,6 +889,7 @@ export  default function GrowingPage() {
                 <ToastContainer />
 
                 <Dialog
+                  className="rg-concept-dialog-root"
                   open={openRegionModal}
                   onClose={handleClose2Modal}
                   disableScrollLock

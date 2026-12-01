@@ -492,12 +492,22 @@ ol {
 #explanation-dialog {
   position: relative;
   top: auto;
-  width: min(1160px, calc(100vw - 32px));
-  max-width: calc(100vw - 32px);
-  height: min(750px, calc(100dvh - 48px));
-  max-height: calc(100dvh - 48px);
+  width: 80vw;
+  max-width: 80vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
   padding: 0;
   overflow: hidden;
+}
+
+.rg-concept-dialog-root .MuiDialog-container {
+  width: 100% !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  align-items: center;
+  justify-content: center;
 }
 
 .rg-concept-dialog-content {
@@ -511,12 +521,19 @@ ol {
 
 .rg-concept-dialog-content .region-growing-lab #main-box {
   display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 100%;
   height: 100%;
   min-height: 0;
   margin: 0;
   padding: 0;
+  overflow: hidden;
+}
+
+.rg-concept-dialog-content .region-growing-lab {
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
