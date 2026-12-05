@@ -635,7 +635,7 @@ ol {
   min-height: 0;
   margin: 0 auto;
   overflow: visible;
-  padding-top: 62px;
+  padding-top: 64px;
   background-color: #f2f9ff;
   color: #333;
 }
@@ -646,12 +646,12 @@ ol {
   z-index: 10;
   display: flex;
   width: 100%;
-  min-height: 62px;
+  min-height: 54px;
   max-height: none;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 8px 18px;
+  padding: 4px 18px;
   background: #1d2a6d;
 }
 
@@ -696,7 +696,7 @@ background: #6c381200 !important;
 }
 
 .region-growing-page #header_button > .MuiButton-root img {
-  width: 28px !important;
+  width: 40px !important;
 }
 
 .region-growing-page #bottom-footer {
@@ -1242,20 +1242,17 @@ background: #6c381200 !important;
 }
 
 .region-growing-page #sound-btn {
-  width: 44px;
-  min-width: 44px;
-  height: 40px;
+  width: 48px;
+  min-width: 48px;
+  height: 44px;
   margin: 0;
   padding: 0 2px;
-  border: 2px solid #e7e7e7;
-  border-radius: 10px;
-  background-color: #fff !important;
   color: #1d2a6d;
 }
 
 .region-growing-page #sound-btn img {
   display: block;
-  width: 34px !important;
+  width: 40px !important;
   height: auto;
   margin: 0 auto;
 }
@@ -1396,8 +1393,8 @@ background: #6c381200 !important;
 
 @media (max-width: 760px) {
   .region-growing-page #top-header {
-    min-height: 60px;
-    padding: 8px 12px;
+    min-height: 54px;
+    padding: 4px 12px;
   }
 
   .region-growing-page .rg-workspace {
@@ -1432,13 +1429,13 @@ background: #6c381200 !important;
 
 @media (max-width: 540px) {
   .region-growing-page#main-box {
-    padding-top: 90px;
+    padding-top: 82px;
   }
 
   .region-growing-page #top-header {
-    min-height: 90px;
+    min-height: 82px;
     gap: 6px;
-    padding: 8px 10px;
+    padding: 6px 10px;
   }
 
   .region-growing-page .header-heading {
@@ -1456,7 +1453,7 @@ background: #6c381200 !important;
   }
 
   .region-growing-page #header_button > .MuiButton-root img {
-    width: 24px !important;
+    width: 28px !important;
   }
 
   .rg-concept-dialog {
