@@ -41,8 +41,6 @@ export function Explanation({ sim }) {
     : null;
 
   return (
-
-
     <div className="explain-stack">
       <section className="card explanation-card">
         <header className="explanation-header">
@@ -67,53 +65,51 @@ export function Explanation({ sim }) {
           hidden={!isExpanded}
         >
           <section className="explanation-section">
-
             <p className="step-message">{process.message}</p>
           </section>
           <div className="state-queue-panel">
+            <section className="current-state-section">
+              <div className="current-state-rows">
+                {/* Header */}
+                <div className="current-state-header">
+                  <h5>Current State</h5>
+                  <h5>Position</h5>
+                  <h5>Pixel Value</h5>
+                </div>
 
-<section className="current-state-section">
- 
+                {/* Selected Seed */}
+                <div>
+                  <span>Selected seed</span>
+                  <b>{seed ? coordinate(seed) : "None"}</b>
+                  <b>{seed ? seed.intensity : "—"}</b>
+                </div>
 
-  <div className="current-state-rows">
-    {/* Header */}
-    <div className="current-state-header">
-      <h5>Current State</h5>
-      <h5>Position</h5>
-      <h5>Pixel Value</h5>
-    </div>
+                {/* Current Pixel */}
+                <div>
+                  <span>Current pixel</span>
+                  <b>
+                    {process.current ? coordinate(process.current) : "None"}
+                  </b>
+                  <b>{process.current ? currentVal : "—"}</b>
+                </div>
 
-    {/* Selected Seed */}
-    <div>
-      <span>Selected seed</span>
-      <b>{seed ? coordinate(seed) : "None"}</b>
-      <b>{seed ? seed.intensity : "—"}</b>
-    </div>
+                {/* Testing Neighbour */}
+                <div>
+                  <span>Testing neighbour</span>
+                  <b>
+                    {process.candidate ? coordinate(process.candidate) : "None"}
+                  </b>
+                  <b>{process.candidate ? candidateVal : "—"}</b>
+                </div>
 
-    {/* Current Pixel */}
-    <div>
-      <span>Current pixel</span>
-      <b>{process.current ? coordinate(process.current) : "None"}</b>
-      <b>{process.current ? currentVal : "—"}</b>
-    </div>
-
-    {/* Testing Neighbour */}
-    <div>
-      <span>Testing neighbour</span>
-      <b>
-        {process.candidate ? coordinate(process.candidate) : "None"}
-      </b>
-      <b>{process.candidate ? candidateVal : "—"}</b>
-    </div>
-
-    {/* Threshold */}
-    <div className="threshold-row">
-      <span>Threshold</span>
-      <b></b>
-      <b>{threshold}</b>
-    </div>
-  </div>
-</section>
+                {/* Threshold */}
+                <div className="threshold-row">
+                  <span>Threshold</span>
+                  <b></b>
+                  <b>{threshold}</b>
+                </div>
+              </div>
+            </section>
             <QueueVisualizer
               queue={sim.process.queue}
               lastDequeued={process.lastDequeued}
@@ -123,7 +119,6 @@ export function Explanation({ sim }) {
             <section
               className={`calculation ${decision.accepted ? "accepted-calc" : "rejected-calc"}`}
             >
-
               <span>Fixed-seed comparison</span>
               <strong>
                 | {decision.value} − {seed ? seed.intensity : 0} | ={" "}
@@ -149,44 +144,43 @@ export function Explanation({ sim }) {
         </div>
       </section>
 
-<div className="card pseudocode pseudocode-disclosure">
-  <div className="pseudocode-header">
-    <span className="pseudocode-title">
-     {isPseudocodeOpen ? "Queue-based BFS Algorithm" : ""}
-    </span>
+      {/* <div className="card pseudocode pseudocode-disclosure">
+        <div className="pseudocode-header">
+          <span className="pseudocode-title">
+            {isPseudocodeOpen ? "Queue-based BFS Algorithm" : ""}
+          </span>
 
-    <button
-      type="button"
-      className="pseudocode-toggle"
-      onClick={() => setIsPseudocodeOpen((open) => !open)}
-      aria-expanded={isPseudocodeOpen}
-    >
-      {isPseudocodeOpen ? "▼ Hide" : "▶   Show Queue-based BFS Algorithm"}
-    </button>
-  </div>
-
-  {isPseudocodeOpen && (
-    <div className="pseudocode-content">
-      <h3>Pseudocode</h3>
-
-      <ol>
-        {code.map((text, index) => (
-          <li
-            key={`${text}-${index}`}
-            className={
-              lineForPhase[process.phase] === index + 1
-                ? "active-line"
-                : ""
-            }
+          <button
+            type="button"
+            className="pseudocode-toggle"
+            onClick={() => setIsPseudocodeOpen((open) => !open)}
+            aria-expanded={isPseudocodeOpen}
           >
-            {text}
-          </li>
-        ))}
-      </ol>
-    </div>
-  )}
-</div>
+            {isPseudocodeOpen ? "▼ Hide" : "▶   Show Queue-based BFS Algorithm"}
+          </button>
+        </div>
 
+        {isPseudocodeOpen && (
+          <div className="pseudocode-content">
+            <h3>Pseudocode</h3>
+
+            <ol>
+              {code.map((text, index) => (
+                <li
+                  key={`${text}-${index}`}
+                  className={
+                    lineForPhase[process.phase] === index + 1
+                      ? "active-line"
+                      : ""
+                  }
+                >
+                  {text}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div> */}
     </div>
   );
 }
