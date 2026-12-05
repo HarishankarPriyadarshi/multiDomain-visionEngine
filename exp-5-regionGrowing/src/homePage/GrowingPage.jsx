@@ -1020,7 +1020,7 @@ export default function GrowingPage() {
                 >
                   <DialogContent
                     id="explanation-dialog-description"
-                    className="rg-concept-dialog-content"
+                    className="sim-rg-concept-dialog-content"
                     sx={{ padding: 0, overflow: "hidden" }}
                   >
                     {openRegionModal && (

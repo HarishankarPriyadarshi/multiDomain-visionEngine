@@ -1,4 +1,4 @@
-import ".././regionGrowing.css";
+import "../regionGrowing.css";
 
 import { useState } from "react";
 import { useRegionGrowingSimulation } from "../hooks/useRegionGrowingSimulation";
@@ -9,24 +9,24 @@ import { Explanation } from "./Explanation";
 import voice from "../assets/voice-play.png";
 
 const Legend = () => (
-  <div className="legend">
+  <div className="sim-legend">
     <span>
-      <i className="legend-seed" /> Seed
+      <i className="sim-legend-seed" /> Seed
     </span>
     <span>
-      <i className="legend-current" /> Current
+      <i className="sim-legend-current" /> Current
     </span>
     <span>
-      <i className="legend-candidate" /> Testing
+      <i className="sim-legend-candidate" /> Testing
     </span>
     <span>
-      <i className="legend-neighbour" /> Neighbour
+      <i className="sim-legend-neighbour" /> Neighbour
     </span>
     <span>
-      <i className="legend-accepted" /> Accepted
+      <i className="sim-legend-accepted" /> Accepted
     </span>
     <span>
-      <i className="legend-rejected" /> Rejected
+      <i className="sim-legend-rejected" /> Rejected
     </span>
   </div>
 );
@@ -36,17 +36,17 @@ export const RegionGrowing = ({ onClose }) => {
   const [showInstructions, setShowInstructions] = useState(false);
 
   return (
-    <main className="lab-shell region-growing-lab">
-      <div id="main-box">
-        <div id="top-header">
-          <h2 id="explanation-dialog-title" className="header-heading">
+    <main className="sim-lab-shell sim-region-growing-lab">
+      <div id="sim-main-box">
+        <div id="sim-top-header">
+          <h2 id="sim-explanation-dialog-title" className="sim-header-heading">
             Region Growing Segmentation
           </h2>
 
-          <div id="header_button">
+          <div id="sim-header-button">
             <button
-              id="sound-btn"
-              className="voice-btn"
+              id="sim-sound-btn"
+              className="sim-voice-btn"
               title="Voice Play"
               onClick={() => {}}
             >
@@ -58,8 +58,8 @@ export const RegionGrowing = ({ onClose }) => {
             </button>
 
             <button
-              id="instruction-btn"
-              className="instruction-btn"
+              id="sim-instruction-btn"
+              className="sim-instruction-btn"
               aria-haspopup="dialog"
               aria-expanded={showInstructions}
               onClick={() => setShowInstructions(true)}
@@ -68,8 +68,8 @@ export const RegionGrowing = ({ onClose }) => {
             </button>
 
             <button
-              id="guided-tutor-btn"
-              className="tutor-btn"
+              id="sim-guided-tutor-btn"
+              className="sim-tutor-btn"
               onClick={() => {}}
             >
               Guided Tutor
@@ -77,7 +77,7 @@ export const RegionGrowing = ({ onClose }) => {
 
             {onClose && (
               <button
-                className="rg-concept-close-control"
+                className="sim-rg-concept-close-control"
                 type="button"
                 onClick={onClose}
               >
@@ -89,7 +89,7 @@ export const RegionGrowing = ({ onClose }) => {
 
         {showInstructions && (
           <div
-            className="instructions-overlay"
+            className="sim-instructions-overlay"
             onClick={(event) => {
               if (event.target === event.currentTarget) {
                 setShowInstructions(false);
@@ -97,17 +97,17 @@ export const RegionGrowing = ({ onClose }) => {
             }}
           >
             <section
-              className="instructions-dialog"
+              className="sim-instructions-dialog"
               role="dialog"
               aria-modal="true"
-              aria-labelledby="instructions-title"
+              aria-labelledby="sim-instructions-title"
             >
-              <div className="instructions-dialog-header">
-                <h2 id="instructions-title">
+              <div className="sim-instructions-dialog-header">
+                <h2 id="sim-instructions-title">
                   Instructions – Region Growing Segmentation
                 </h2>
               </div>
-              <ol className="instructions-list">
+              <ol className="sim-instructions-list">
                 <li>
                   <strong>Generate Image:</strong> Select the grid size and
                   click Generate New Image.
@@ -145,13 +145,13 @@ export const RegionGrowing = ({ onClose }) => {
                 </li>
               </ol>
 
-              <footer className="instructions-dialog-footer">
-                <p className="instructions-note">
+              <footer className="sim-instructions-dialog-footer">
+                <p className="sim-instructions-note">
                   <strong>Note:</strong> A seed pixel must be selected before
                   starting the simulation.
                 </p>
                 <button
-                  className="instructions-close"
+                  className="sim-instructions-close"
                   type="button"
                   onClick={() => setShowInstructions(false)}
                 >
@@ -162,28 +162,28 @@ export const RegionGrowing = ({ onClose }) => {
           </div>
         )}
 
-        <div id="mainbox">
-          <div className="flex-container">
-            <div className="flex-item-left">
-              <div id="left_bar">
+        <div id="sim-mainbox">
+          <div className="sim-flex-container">
+            <div className="sim-flex-item-left">
+              <div id="sim-left-bar">
                 <ControlPanel sim={sim} />
               </div>
             </div>
 
-            <div className="flex-item-right">
-              <section className="visual-panel">
-                <div className="input-output-row">
-                  <div className=" derivative-card">
-                    <div className="card-header-light">
+            <div className="sim-flex-item-right">
+              <section className="sim-visual-panel">
+                <div className="sim-input-output-row">
+                  <div className="sim-derivative-card">
+                    <div className="sim-card-header-light">
                       <h4>
                         Generated Grayscale Image ({sim.size} × {sim.size})
                       </h4>
-                      {/* <p className="section-heading-p">
+                      {/* <p className="sim-section-heading-p">
                                                 Click any pixel to establish the fixed intensity
                                                 reference.
                                             </p> */}
                     </div>
-                    <div className="card-body-derivative">
+                    <div className="sim-card-body-derivative">
                       <PixelGrid
                         image={sim.image}
                         seed={sim.seed}
@@ -195,20 +195,20 @@ export const RegionGrowing = ({ onClose }) => {
                     </div>
                   </div>
 
-                  <div className="visual-flow-arrow" aria-hidden="true">
-                    <div id="region_arrow">&#129066;</div>
+                  <div className="sim-visual-flow-arrow" aria-hidden="true">
+                    <div id="sim-region-arrow">&#129066;</div>
                   </div>
 
-                  <div className=" derivative-card">
-                    <div className="card-header-light">
+                  <div className="sim-derivative-card">
+                    <div className="sim-card-header-light">
                       <h4>
                         Pixel Intensity Matrix ({sim.size} × {sim.size})
                       </h4>
-                      {/* <p className="section-heading-p">
+                      {/* <p className="sim-section-heading-p">
                                                         Every value exactly matches its grayscale image.
                                                     </p> */}
                     </div>
-                    <div className="card-body-derivative">
+                    <div className="sim-card-body-derivative">
                       <PixelGrid
                         image={sim.image}
                         seed={sim.seed}
@@ -219,7 +219,7 @@ export const RegionGrowing = ({ onClose }) => {
                   </div>
                 </div>
 
-                <div className="process-layout">
+                <div className="sim-process-layout">
                   <Explanation sim={sim} />
                 </div>
               </section>

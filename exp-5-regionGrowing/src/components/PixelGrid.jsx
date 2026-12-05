@@ -16,44 +16,44 @@ export function PixelGrid({
 
     if (isComplete) {
       if (process.region.has(key)) {
-        classes.push("accepted", "region-complete");
+        classes.push("sim-accepted", "sim-region-complete");
         if (row > 0 && process.region.has(keyOf(row - 1, col)))
-          classes.push("accepted-neighbor-top");
+          classes.push("sim-accepted-neighbor-top");
         if (row < size - 1 && process.region.has(keyOf(row + 1, col)))
-          classes.push("accepted-neighbor-bottom");
+          classes.push("sim-accepted-neighbor-bottom");
         if (col > 0 && process.region.has(keyOf(row, col - 1)))
-          classes.push("accepted-neighbor-left");
+          classes.push("sim-accepted-neighbor-left");
         if (col < size - 1 && process.region.has(keyOf(row, col + 1)))
-          classes.push("accepted-neighbor-right");
+          classes.push("sim-accepted-neighbor-right");
       }
       return classes.join(" ");
     }
 
-    if (seed && key === keyOf(seed.row, seed.col)) classes.push("seed");
+    if (seed && key === keyOf(seed.row, seed.col)) classes.push("sim-seed");
     if (
       process.current &&
       key === keyOf(process.current.row, process.current.col)
     )
-      classes.push("current");
+      classes.push("sim-current");
     if (
       process.candidate &&
       key === keyOf(process.candidate.row, process.candidate.col)
     )
-      classes.push("candidate");
+      classes.push("sim-candidate");
     if (process.region.has(key) && key !== (seed && keyOf(seed.row, seed.col)))
-      classes.push("accepted");
-    if (process.rejected.has(key)) classes.push("rejected");
+      classes.push("sim-accepted");
+    if (process.rejected.has(key)) classes.push("sim-rejected");
     if (
       process.phase === "SHOW_NEIGHBOURS" &&
       process.neighbours.some((n) => n.row === row && n.col === col)
     )
-      classes.push("neighbour");
+      classes.push("sim-neighbour");
     return classes.join(" ");
   };
   return (
-    <div className={`grid-wrap ${mode}`}>
+    <div className={`sim-grid-wrap sim-${mode}`}>
       <div
-        className="pixel-grid"
+        className="sim-pixel-grid"
         style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}
       >
         {image.flatMap((line, row) =>
@@ -62,7 +62,7 @@ export function PixelGrid({
             return (
               <button
                 key={`${row}-${col}`}
-                className={`pixel ${classesFor(row, col)}`}
+                className={`sim-pixel ${classesFor(row, col)}`}
                 style={
                   mode === "image"
                     ? {
@@ -78,7 +78,7 @@ export function PixelGrid({
                 {mode === "matrix"
                   ? value
                   : isSeed && process.phase !== "COMPLETE" && (
-                      <span className="seed-dot">S</span>
+                      <span className="sim-seed-dot">S</span>
                     )}
               </button>
             );

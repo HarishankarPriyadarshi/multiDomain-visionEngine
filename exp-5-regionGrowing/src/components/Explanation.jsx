@@ -41,18 +41,18 @@ export function Explanation({ sim }) {
     : null;
 
   return (
-    <div className="explain-stack">
-      <section className="card explanation-card">
-        <header className="explanation-header">
-          <span className="explanation-title">
+    <div className="sim-explain-stack">
+      <section className="sim-card sim-explanation-card">
+        <header className="sim-explanation-header">
+          <span className="sim-explanation-title">
             {isExpanded ? `Explanation (Step : ${process.stepCount})` : ""}
           </span>
 
           <button
-            className="explanation-toggle"
+            className="sim-explanation-toggle"
             type="button"
             aria-expanded={isExpanded}
-            aria-controls="region-growing-explanation-content"
+            aria-controls="sim-region-growing-explanation-content"
             onClick={() => setIsExpanded((expanded) => !expanded)}
           >
             {isExpanded ? "▼ Hide" : "▶ Show Explanation"}
@@ -60,18 +60,18 @@ export function Explanation({ sim }) {
         </header>
 
         <div
-          className="explanation-content"
-          id="region-growing-explanation-content"
+          className="sim-explanation-content"
+          id="sim-region-growing-explanation-content"
           hidden={!isExpanded}
         >
-          <section className="explanation-section">
-            <p className="step-message">{process.message}</p>
+          <section className="sim-explanation-section">
+            <p className="sim-step-message">{process.message}</p>
           </section>
-          <div className="state-queue-panel">
-            <section className="current-state-section">
-              <div className="current-state-rows">
+          <div className="sim-state-queue-panel">
+            <section className="sim-current-state-section">
+              <div className="sim-current-state-rows">
                 {/* Header */}
-                <div className="current-state-header">
+                <div className="sim-current-state-header">
                   <h5>Current State</h5>
                   <h5>Position</h5>
                   <h5>Pixel Value</h5>
@@ -103,7 +103,7 @@ export function Explanation({ sim }) {
                 </div>
 
                 {/* Threshold */}
-                <div className="threshold-row">
+                <div className="sim-threshold-row">
                   <span>Threshold</span>
                   <b></b>
                   <b>{threshold}</b>
@@ -117,7 +117,7 @@ export function Explanation({ sim }) {
           </div>
           {decision && (
             <section
-              className={`calculation ${decision.accepted ? "accepted-calc" : "rejected-calc"}`}
+              className={`sim-calculation ${decision.accepted ? "sim-accepted-calc" : "sim-rejected-calc"}`}
             >
               <span>Fixed-seed comparison</span>
               <strong>
@@ -129,7 +129,7 @@ export function Explanation({ sim }) {
                 {decision.difference} {decision.accepted ? "≤" : ">"}{" "}
                 {threshold}
               </b>
-              <p className="educational-note">
+              <p className="sim-educational-note">
                 {decision
                   ? decision.accepted
                     ? "This spatially connected pixel is within the fixed seed intensity threshold, so BFS adds it to the growing region."
@@ -144,15 +144,15 @@ export function Explanation({ sim }) {
         </div>
       </section>
 
-      {/* <div className="card pseudocode pseudocode-disclosure">
-        <div className="pseudocode-header">
-          <span className="pseudocode-title">
+      {/* <div className="sim-card sim-pseudocode sim-pseudocode-disclosure">
+        <div className="sim-pseudocode-header">
+          <span className="sim-pseudocode-title">
             {isPseudocodeOpen ? "Queue-based BFS Algorithm" : ""}
           </span>
 
           <button
             type="button"
-            className="pseudocode-toggle"
+            className="sim-pseudocode-toggle"
             onClick={() => setIsPseudocodeOpen((open) => !open)}
             aria-expanded={isPseudocodeOpen}
           >
@@ -161,7 +161,7 @@ export function Explanation({ sim }) {
         </div>
 
         {isPseudocodeOpen && (
-          <div className="pseudocode-content">
+          <div className="sim-pseudocode-content">
             <h3>Pseudocode</h3>
 
             <ol>
@@ -170,7 +170,7 @@ export function Explanation({ sim }) {
                   key={`${text}-${index}`}
                   className={
                     lineForPhase[process.phase] === index + 1
-                      ? "active-line"
+                      ? "sim-active-line"
                       : ""
                   }
                 >

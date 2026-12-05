@@ -1,4 +1,4 @@
-:root {
+.sim-region-growing-lab {
     --page-bg: #f5f7fb;
     --surface: #fff;
     --header-color: #1D2A6D;
@@ -19,28 +19,24 @@
     --current: #ea580c;
     --neighbour: #0ea5e9;
     --candidate: #7c3aed;
-    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif
+    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    box-sizing: border-box;
 }
 
-* {
+.sim-region-growing-lab,
+.sim-region-growing-lab * {
     box-sizing: border-box
 }
 
-body {
-    margin: 0;
-    background: var(--page-bg);
-    color: var(--text);
-    font-family: inherit
-}
-
-button,
-input,
-select {
+.sim-region-growing-lab button,
+.sim-region-growing-lab input,
+.sim-region-growing-lab select {
     font: inherit
 }
 
-/* Site header/footer are intentionally separate from simulation styling. */
-.region-growing-lab #top-header {
+/* Simulation header and instruction dialog. */
+.sim-region-growing-lab #sim-top-header {
     position: fixed;
     z-index: 1000;
     top: 0;
@@ -55,7 +51,7 @@ select {
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif
 }
 
-.region-growing-lab .header-heading {
+.sim-region-growing-lab .sim-header-heading {
     flex: 1;
     margin: 0;
     padding: 8px 0;
@@ -64,14 +60,14 @@ select {
     font: bold 1.5rem "Helvetica Neue", Helvetica, Arial, sans-serif
 }
 
-.region-growing-lab #header_button {
+.sim-region-growing-lab #sim-header-button {
     display: flex;
     align-items: center;
     gap: 10px;
     padding-right: 10px
 }
 
-.voice-btn {
+.sim-voice-btn {
     display: grid;
     place-items: center;
     padding: 4px;
@@ -80,8 +76,8 @@ select {
     cursor: pointer
 }
 
-.instruction-btn,
-.tutor-btn {
+.sim-instruction-btn,
+.sim-tutor-btn {
     height: 38px;
     padding: 6px 16px;
     border: 0;
@@ -90,17 +86,17 @@ select {
     cursor: pointer
 }
 
-.instruction-btn {
+.sim-instruction-btn {
     color: #1d2a6d;
     background: #fff
 }
 
-.tutor-btn {
+.sim-tutor-btn {
     color: #1d2a6d;
     background: #ffd700
 }
 
-.region-growing-lab #bottom-footer {
+.sim-region-growing-lab #sim-bottom-footer {
     position: fixed;
     z-index: 999;
     bottom: 0;
@@ -113,7 +109,7 @@ select {
     font: 12px "Helvetica Neue", Helvetica, Arial, sans-serif
 }
 
-.instructions-overlay {
+.sim-instructions-overlay {
     position: fixed;
     z-index: 2000;
     inset: 0;
@@ -124,7 +120,7 @@ select {
     background: rgb(15 23 42 / 42%)
 }
 
-.instructions-dialog {
+.sim-instructions-dialog {
     display: flex;
     flex-direction: column;
     width: min(100%, 520px);
@@ -137,7 +133,7 @@ select {
     box-shadow: 0 3px 12px rgb(15 23 42 / 20%)
 }
 
-.instructions-dialog-header {
+.sim-instructions-dialog-header {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -147,7 +143,7 @@ select {
     text-align: center
 }
 
-.instructions-dialog-header h2 {
+.sim-instructions-dialog-header h2 {
     margin: 0;
     color: #fff;
     font-size: 15px;
@@ -155,7 +151,7 @@ select {
     line-height: 1.35
 }
 
-.instructions-close {
+.sim-instructions-close {
     min-width: 54px;
     min-height: 30px;
     padding: 5px 12px;
@@ -169,7 +165,7 @@ select {
     cursor: pointer
 }
 
-.instructions-list {
+.sim-instructions-list {
     display: block;
     counter-reset: instruction-step;
     margin: 0;
@@ -179,19 +175,19 @@ select {
     line-height: 1.6
 }
 
-.instructions-list li {
+.sim-instructions-list li {
     counter-increment: instruction-step;
     position: relative;
     margin: 0 0 3px;
     padding-left: 0
 }
 
-.instructions-list li::before {
+.sim-instructions-list li::before {
     content: "Step " counter(instruction-step) ": ";
     font-weight: 700
 }
 
-.instructions-dialog-footer {
+.sim-instructions-dialog-footer {
     display: flex;
     align-items: end;
     justify-content: space-between;
@@ -200,32 +196,32 @@ select {
     padding: 8px 8px 8px 36px
 }
 
-.instructions-note {
+.sim-instructions-note {
     margin: 0;
     color: var(--text-muted);
     font-size: 12px;
     line-height: 1.45
 }
 
-.instructions-dialog-footer .instructions-close {
+.sim-instructions-dialog-footer .sim-instructions-close {
     flex: 0 0 auto
 }
 
 /* Simulation layout */
-.region-growing-lab #main-box {
+.sim-region-growing-lab #sim-main-box {
     display: flex;
     min-height: 100dvh;
     padding: 64px 0 18px;
     background: var(--page-bg)
 }
 
-.region-growing-lab #mainbox {
+.sim-region-growing-lab #sim-mainbox {
     flex: 1;
     min-width: 0;
     padding: 10px 16px
 }
 
-.region-growing-lab .flex-container {
+.sim-region-growing-lab .sim-flex-container {
     display: flex;
     align-items: flex-start;
     gap: 18px;
@@ -233,16 +229,16 @@ select {
     margin: 0 auto
 }
 
-.flex-item-left {
+.sim-flex-item-left {
     flex: 0 0 320px
 }
 
-.flex-item-right {
+.sim-flex-item-right {
     flex: 1;
     min-width: 0
 }
 
-.visual-panel {
+.sim-visual-panel {
     display: grid;
     gap: 18px;
     border: 1px solid var(--border);
@@ -251,44 +247,44 @@ select {
     box-shadow: 0 2px 8px rgb(23 32 51 / 6%)
 }
 
-.region-growing-lab .visual-panel {
+.sim-region-growing-lab .sim-visual-panel {
     min-width: 0;
     padding-bottom: 28px
 }
 
 @media (min-width: 1051px) {
-    .region-growing-lab {
+    .sim-region-growing-lab {
         height: 100vh;
         height: 100dvh;
         overflow: hidden
     }
 
-    .region-growing-lab #main-box {
+    .sim-region-growing-lab #sim-main-box {
         flex-direction: column;
         height: 100%;
         min-height: 0;
         overflow: hidden
     }
 
-    .region-growing-lab #mainbox {
+    .sim-region-growing-lab #sim-mainbox {
         flex: 1 1 auto;
         min-height: 0;
         overflow: hidden
     }
 
-    .region-growing-lab .flex-container {
+    .sim-region-growing-lab .sim-flex-container {
         height: 100%;
         min-height: 0;
         align-items: stretch;
         flex-wrap: nowrap
     }
 
-    .region-growing-lab .flex-item-left,
-    .region-growing-lab .flex-item-right {
+    .sim-region-growing-lab .sim-flex-item-left,
+    .sim-region-growing-lab .sim-flex-item-right {
         min-height: 0
     }
 
-    .region-growing-lab .flex-item-right {
+    .sim-region-growing-lab .sim-flex-item-right {
         height: 100%;
         overflow-x: hidden;
         overflow-y: auto;
@@ -297,27 +293,27 @@ select {
         scrollbar-width: thin
     }
 
-    .region-growing-lab .flex-item-right::-webkit-scrollbar {
+    .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar {
         width: 8px
     }
 
-    .region-growing-lab .flex-item-right::-webkit-scrollbar-track {
+    .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar-track {
         border-radius: 999px;
         background: #e9f1fa
     }
 
-    .region-growing-lab .flex-item-right::-webkit-scrollbar-thumb {
+    .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar-thumb {
         border: 2px solid #e9f1fa;
         border-radius: 999px;
         background: #8fb5da
     }
 
-    .region-growing-lab .flex-item-right::-webkit-scrollbar-thumb:hover {
+    .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar-thumb:hover {
         background: #1d2a6d
     }
 }
 
-.input-output-row {
+.sim-input-output-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
     align-items: stretch;
@@ -325,7 +321,7 @@ select {
 
 }
 
-.visual-flow-arrow {
+.sim-visual-flow-arrow {
     display: grid;
     place-items: center;
     color: var(--text-muted);
@@ -334,26 +330,26 @@ select {
 
 
 /* Cards and controls */
-.panel-subbox,
-.visual-sesction,
-.card {
+.sim-panel-subbox,
+.sim-visual-sesction,
+.sim-card {
     border: 1px solid var(--border);
     border-radius: 12px;
     background: var(--surface);
     box-shadow: 0 2px 8px rgb(23 32 51 / 6%)
 }
 
-.left-panel-stack {
+.sim-left-panel-stack {
     display: grid;
     gap: 12px
 }
 
-.panel-subbox {
+.sim-panel-subbox {
     overflow: hidden
 }
 
-.subbox-header,
-.card-header-light {
+.sim-subbox-header,
+.sim-card-header-light {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -361,7 +357,7 @@ select {
     padding-top: 5px;
 }
 
-.subbox-header h4 {
+.sim-subbox-header h4 {
     margin: 0;
     color: var(--text);
     font-size: 15px;
@@ -369,7 +365,7 @@ select {
 
 }
 
-.card-header-light h4 {
+.sim-card-header-light h4 {
     margin: 0;
     color: var(--text);
     font-size: 15px;
@@ -377,42 +373,42 @@ select {
     padding-top: 8px;
 }
 
-.subbox-header h4 {
+.sim-subbox-header h4 {
    
     letter-spacing: .045em;
     font-size: 15px
 }
 
-.subbox-body {
+.sim-subbox-body {
     padding: 12px
 }
 
-.card-body-derivative {
+.sim-card-body-derivative {
     padding: 2px 14px;
 }
 
-.card-body-derivative {
+.sim-card-body-derivative {
     display: grid;
     gap: 2px
 }
 
-.visual-section {
+.sim-visual-section {
     overflow: hidden
 }
 
-.section-heading-p {
+.sim-section-heading-p {
     margin: 0;
     color: var(--text-muted);
     font-size: 13px;
     line-height: 1.45
 }
 
-.control-section {
+.sim-control-section {
     display: grid;
     gap: 9px
 }
 
-.section-label {
+.sim-section-label {
     display: block;
     margin: 0;
     color: var(--text);
@@ -420,8 +416,8 @@ select {
     font-weight: 700
 }
 
-.grid-size-select,
-.connectivity-select {
+.sim-grid-size-select,
+.sim-connectivity-select {
     width: 100%;
     height: 40px;
     padding: 0 10px;
@@ -432,9 +428,9 @@ select {
     font-size: 14px
 }
 
-.button-primary,
-.button-secondary,
-.wide-button {
+.sim-button-primary,
+.sim-button-secondary,
+.sim-wide-button {
     min-height: 40px;
     padding: 8px 12px;
     border-radius: 8px;
@@ -444,12 +440,12 @@ select {
     cursor: pointer;
     transition: background .16s, border-color .16s, transform .16s, box-shadow .16s
 }
-.wide-button {
+.sim-wide-button {
     width: 50%;
 }
 
-.button-primary,
-.wide-button.button-primary {
+.sim-button-primary,
+.sim-wide-button.sim-button-primary {
     border: 1px solid var(--primary);
     background: var(--primary);
     color: #fff;
@@ -459,27 +455,27 @@ select {
 
 }
 
-.button-primary:hover,
-.wide-button.button-primary:hover {
+.sim-button-primary:hover,
+.sim-wide-button.sim-button-primary:hover {
     background: var(--primary-dark);
     border-color: var(--primary-dark)
 }
 
-.wide-button:hover,
-.button-secondary:hover,
-.button-primary:hover {
+.sim-wide-button:hover,
+.sim-button-secondary:hover,
+.sim-button-primary:hover {
   transform: translateY(-2px);
 }
 
 
 
-.button-secondary {
+.sim-button-secondary {
     border: 1px solid #b9c5d6;
     background: #fff;
     color: #24324a
 }
 
-.button-secondary:hover {
+.sim-button-secondary:hover {
     background: #f1f5f9;
     border-color: #94a3b8
 }
@@ -487,60 +483,60 @@ select {
 
 
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
+.sim-region-growing-lab button:focus-visible,
+.sim-region-growing-lab input:focus-visible,
+.sim-region-growing-lab select:focus-visible {
     outline: 3px solid rgb(37 99 235 / 35%);
     outline-offset: 2px
 }
 
-button:disabled {
+.sim-region-growing-lab button:disabled {
     cursor: not-allowed;
     opacity: .52
 }
 
 /* Sliders and seed status */
-.range-heading,
-.speed-heading-row {
+.sim-range-heading,
+.sim-speed-heading-row {
     display: flex;
     align-items: center;
     justify-content: space-between
 }
 
-.range-value {
+.sim-range-value {
     color: var(--primary-dark);
     font-size: 14px;
     font-weight: 800
 }
 
-.threshold-slider,
-.speed-slider {
+.sim-threshold-slider,
+.sim-speed-slider {
     width: 100%;
     accent-color: var(--primary);
     cursor: pointer
 }
 
-.range-endpoints {
+.sim-range-endpoints {
     display: flex;
     justify-content: space-between;
     color: var(--text-muted);
     font-size: 12px
 }
 
-.speed-row {
+.sim-speed-row {
     display: grid;
     gap: 9px;
     padding-bottom: 4px
 }
 
-.button-grid {
+.sim-button-grid {
     display: grid;
     
     grid-template-columns: 1fr 1fr;
     gap: 8px
 }
 
-.seed-status {
+.sim-seed-status {
     display: flex;
     gap: 9px;
     align-items: flex-start;
@@ -551,40 +547,40 @@ button:disabled {
     line-height: 1.35
 }
 
-.seed-status__icon {
+.sim-seed-status__icon {
     font-size: 16px;
     font-weight: 800
 }
 
-.seed-status span:last-child {
+.sim-seed-status span:last-child {
     display: grid;
     gap: 2px
 }
 
-.seed-status small {
+.sim-seed-status small {
     color: inherit;
     font-size: 12px
 }
 
-.seed-status--success {
+.sim-seed-status--success {
     border-color: #86efac;
     background: var(--success-bg);
     color: #166534
 }
 
-.seed-status--warning {
+.sim-seed-status--warning {
     border-color: #fdba74;
     background: var(--warning-bg);
     color: #9a3412
 }
 
 /* Pixel state priority: seed marker stays visible; candidate > current > neighbour > result. */
-.grid-wrap {
+.sim-grid-wrap {
     width: min(100%, 420px);
     margin: 0 auto
 }
 
-.pixel-grid {
+.sim-pixel-grid {
     display: grid;
     width: 100%;
     aspect-ratio: 1;
@@ -593,7 +589,7 @@ button:disabled {
     border-radius: 8px
 }
 
-.pixel {
+.sim-pixel {
     position: relative;
     display: grid;
     min-width: 0;
@@ -605,76 +601,76 @@ button:disabled {
     transition: transform .16s, box-shadow .16s, background .16s
 }
 
-.image .pixel:not(:disabled) {
+.sim-image .sim-pixel:not(:disabled) {
     cursor: pointer
 }
 
-.image .pixel:hover:not(:disabled) {
+.sim-image .sim-pixel:hover:not(:disabled) {
     z-index: 5;
     outline: 3px solid var(--info);
     outline-offset: -3px;
     transform: scale(1.03)
 }
 
-.pixel.accepted {
+.sim-pixel.sim-accepted {
     box-shadow: inset 0 0 0 3px var(--success)
 }
 
-.pixel.accepted.region-complete {
+.sim-pixel.sim-accepted.sim-region-complete {
     border-color: transparent;
     box-shadow: none
 }
 
-.pixel.accepted.region-complete:not(.accepted-neighbor-top) {
+.sim-pixel.sim-accepted.sim-region-complete:not(.sim-accepted-neighbor-top) {
     border-top: 3px solid var(--success)
 }
 
-.pixel.accepted.region-complete:not(.accepted-neighbor-right) {
+.sim-pixel.sim-accepted.sim-region-complete:not(.sim-accepted-neighbor-right) {
     border-right: 3px solid var(--success)
 }
 
-.pixel.accepted.region-complete:not(.accepted-neighbor-bottom) {
+.sim-pixel.sim-accepted.sim-region-complete:not(.sim-accepted-neighbor-bottom) {
     border-bottom: 3px solid var(--success)
 }
 
-.pixel.accepted.region-complete:not(.accepted-neighbor-left) {
+.sim-pixel.sim-accepted.sim-region-complete:not(.sim-accepted-neighbor-left) {
     border-left: 3px solid var(--success)
 }
 
-.pixel.rejected {
+.sim-pixel.sim-rejected {
     box-shadow: inset 0 0 0 3px var(--danger);
     filter: saturate(.55)
 }
 
-.pixel.neighbour {
+.sim-pixel.sim-neighbour {
     box-shadow: inset 0 0 0 3px var(--neighbour)
 }
 
-.pixel.current {
+.sim-pixel.sim-current {
     box-shadow: inset 0 0 0 4px var(--current);
     z-index: 2
 }
 
-.pixel.candidate {
+.sim-pixel.sim-candidate {
     box-shadow: inset 0 0 0 4px var(--candidate);
     z-index: 3;
-    animation: pixel-pulse 1s infinite
+    animation: sim-pixel-pulse 1s infinite
 }
 
-.pixel.seed {
+.sim-pixel.sim-seed {
     box-shadow: inset 0 0 0 3px var(--info), inset 0 0 0 5px #fff;
     z-index: 4
 }
 
-.pixel.seed.current {
+.sim-pixel.sim-seed.sim-current {
     box-shadow: inset 0 0 0 3px var(--info), inset 0 0 0 5px #fff, inset 0 0 0 8px var(--current)
 }
 
-.pixel.seed.candidate {
+.sim-pixel.sim-seed.sim-candidate {
     box-shadow: inset 0 0 0 3px var(--info), inset 0 0 0 5px #fff, inset 0 0 0 8px var(--candidate)
 }
 
-.seed-dot {
+.sim-seed-dot {
     z-index: 1;
     width: 17px;
     height: 17px;
@@ -685,52 +681,52 @@ button:disabled {
     font: 800 10px/15px Inter, sans-serif
 }
 
-.matrix .pixel {
+.sim-matrix .sim-pixel {
     background: #f8fafc;
     color: var(--text);
     border-color: #d8e0ea
 }
 
-.matrix .pixel.accepted {
+.sim-matrix .sim-pixel.sim-accepted {
     background: var(--success-bg);
     color: #166534
 }
 
-.matrix .pixel.rejected {
+.sim-matrix .sim-pixel.sim-rejected {
     background: var(--danger-bg);
     color: #991b1b
 }
 
-.process .pixel {
+.sim-process .sim-pixel {
     background: #eef2f7;
     color: transparent
 }
 
-.process .pixel.accepted {
+.sim-process .sim-pixel.sim-accepted {
     background: #bbf7d0
 }
 
-.process .pixel.rejected {
+.sim-process .sim-pixel.sim-rejected {
     background: #fecaca
 }
 
-.process .pixel.neighbour {
+.sim-process .sim-pixel.sim-neighbour {
     background: #dbeafe
 }
 
-.process .pixel.current {
+.sim-process .sim-pixel.sim-current {
     background: #fed7aa
 }
 
-.process .pixel.candidate {
+.sim-process .sim-pixel.sim-candidate {
     background: #e9d5ff
 }
 
-.process .pixel.seed {
+.sim-process .sim-pixel.sim-seed {
     background: #bfdbfe
 }
 
-.legend {
+.sim-legend {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -741,50 +737,50 @@ button:disabled {
     font-size: 12px
 }
 
-.legend span {
+.sim-legend span {
     display: inline-flex;
     align-items: center;
     gap: 5px
 }
 
-.legend i {
+.sim-legend i {
     width: 10px;
     height: 10px;
     border-radius: 50%
 }
 
-.legend-seed {
+.sim-legend-seed {
     background: var(--info)
 }
 
-.legend-current {
+.sim-legend-current {
     background: var(--current)
 }
 
-.legend-candidate {
+.sim-legend-candidate {
     background: var(--candidate)
 }
 
-.legend-neighbour {
+.sim-legend-neighbour {
     background: var(--neighbour)
 }
 
-.legend-accepted {
+.sim-legend-accepted {
     background: var(--success)
 }
 
-.legend-rejected {
+.sim-legend-rejected {
     background: var(--danger)
 }
 
-@keyframes pixel-pulse {
+@keyframes sim-pixel-pulse {
     50% {
         filter: brightness(1.12)
     }
 }
 
 /* Explanation */
-.explain-stack {
+.sim-explain-stack {
     display: grid;
     align-content: start;
     gap: 12px;
@@ -792,14 +788,14 @@ button:disabled {
     min-width: 0
 }
 
-.explanation-card {
+.sim-explanation-card {
     width: 100%;
     min-width: 0;
     padding: 0;
     overflow: hidden
 }
 
-.explanation-header {
+.sim-explanation-header {
     position: relative;
     min-height: 40px;
     padding: 0 90px 0 20px;
@@ -811,7 +807,7 @@ button:disabled {
     justify-content: center;
 }
 
-.explanation-title {
+.sim-explanation-title {
     margin: 0;
     color: var(--text);
     font-size: 17px;
@@ -819,7 +815,7 @@ button:disabled {
     text-align: center;
 }
 
-.explanation-toggle {
+.sim-explanation-toggle {
     position: absolute;
     right: 16px;
     top: 50%;
@@ -835,33 +831,33 @@ button:disabled {
     cursor: pointer;
 }
 
-.explanation-toggle:hover {
+.sim-explanation-toggle:hover {
     background: rgba(29, 42, 109, 0.08);
     border-radius: 6px;
 }
 
-.explanation-toggle:focus-visible {
+.sim-explanation-toggle:focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 2px;
 }
 
-.explanation-toggle:focus-visible,
-.pseudocode-disclosure summary:focus-visible {
+.sim-explanation-toggle:focus-visible,
+.sim-pseudocode-disclosure summary:focus-visible {
     outline: 3px solid #2563eb;
     outline-offset: -3px
 }
 
-.explanation-content {
+.sim-explanation-content {
     display: grid;
     gap: 16px;
     padding: 16px
 }
 
-.explanation-content[hidden] {
+.sim-explanation-content[hidden] {
     display: none
 }
 
-.state-queue-panel {
+.sim-state-queue-panel {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: start;
@@ -873,27 +869,27 @@ button:disabled {
     background: #fff
 }
 
-.state-queue-panel>* {
+.sim-state-queue-panel>* {
     min-width: 0;
     margin: 0
 }
 
-.current-state-section {
+.sim-current-state-section {
     display: grid;
     align-content: start;
     gap: 8px
 }
 
-.current-state-section h5 {
+.sim-current-state-section h5 {
     margin: 0;
     color: var(--text);
     font-size: 13px
 }
-.current-state-rows {
+.sim-current-state-rows {
     display: grid;
 }
 
-.current-state-rows > div {
+.sim-current-state-rows > div {
     display: grid;
     grid-template-columns: minmax(112px, 0.9fr) minmax(70px, 0.55fr) minmax(80px, 0.55fr);
     align-items: baseline;
@@ -902,39 +898,39 @@ button:disabled {
     border-bottom: 1px solid #edf0f4;
 }
 
-.current-state-rows > div:last-child {
+.sim-current-state-rows > div:last-child {
     border-bottom: 0;
 }
 
-.current-state-rows span {
+.sim-current-state-rows span {
     color: var(--text-muted);
     font-size: 13px;
 }
 
-.current-state-rows b {
+.sim-current-state-rows b {
     color: var(--text);
     font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace;
     overflow-wrap: anywhere;
 }
 
 /* Column headings */
-.current-state-header {
+.sim-current-state-header {
     padding: 0 0 6px !important;
     border-bottom: 1px solid #dfe4eb !important;
 }
 
-.current-state-header span {
+.sim-current-state-header span {
     color: var(--text-muted);
     font-size: 12px;
     font-weight: 600;
 }
 
-.current-state-header span:nth-child(2),
-.current-state-header span:nth-child(3) {
+.sim-current-state-header span:nth-child(2),
+.sim-current-state-header span:nth-child(3) {
     text-align: center;
 }
 
-.state-queue-panel .queue-card {
+.sim-state-queue-panel .sim-queue-card {
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -942,31 +938,31 @@ button:disabled {
     box-shadow: none
 }
 
-.state-queue-panel .queue-card .card-heading {
+.sim-state-queue-panel .sim-queue-card .sim-card-heading {
     margin-bottom: 8px
 }
 
-.state-queue-panel .queue-card .card-heading p {
+.sim-state-queue-panel .sim-queue-card .sim-card-heading p {
     color: var(--text);
     font-size: 13px
 }
 
-.state-queue-panel .queue-track {
+.sim-state-queue-panel .sim-queue-track {
     min-height: 54px;
     padding: 5px
 }
 
-.state-queue-panel .queue-label {
+.sim-state-queue-panel .sim-queue-label {
     font-size: 10px
 }
 
-.state-queue-panel .queue-item {
+.sim-state-queue-panel .sim-queue-item {
     padding: 7px;
     font-size: 12px
 }
 
 
-.seed-state-box {
+.sim-seed-state-box {
     display: grid;
     gap: 4px;
     padding: 10px;
@@ -975,7 +971,7 @@ button:disabled {
     font-size: 13px
 }
 
-.seed-state-label {
+.sim-seed-state-label {
     color: var(--text-muted);
     font-size: 12px;
     font-weight: 700;
@@ -983,41 +979,41 @@ button:disabled {
     letter-spacing: .03em
 }
 
-.seed-state-box strong {
+.sim-seed-state-box strong {
     display: grid;
     gap: 3px
 }
 
-.seed-state-box strong small {
+.sim-seed-state-box strong small {
     font-size: 13px;
     font-weight: 600
 }
 
-.seed-state-box--selected {
+.sim-seed-state-box--selected {
     border-color: #86efac;
     background: var(--success-bg);
     color: #166534 !important;
 }
 
-.seed-state-box--empty {
+.sim-seed-state-box--empty {
     border-color: #fdba74;
     background: var(--warning-bg);
     color: #9a3412 !important;
 }
 
-.explanation-section {
+.sim-explanation-section {
     display: grid;
     gap: 6px
 }
 
-.explanation-section h5,
-.calculation h5 {
+.sim-explanation-section h5,
+.sim-calculation h5 {
     margin: 0;
     color: var(--text);
     font-size: 13px
 }
 
-.step-message {
+.sim-step-message {
     margin: 0;
 
 
@@ -1025,22 +1021,22 @@ button:disabled {
     line-height: 1.45
 }
 
-.detail-grid span,
-.calculation>span {
+.sim-detail-grid span,
+.sim-calculation>span {
     display: block;
     margin-bottom: 3px;
     color: var(--text-muted);
     font-size: 12px
 }
 
-.detail-grid b,
-.calculation strong,
-.calculation b {
+.sim-detail-grid b,
+.sim-calculation strong,
+.sim-calculation b {
     font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace;
     color: var(--text)
 }
 
-.calculation {
+.sim-calculation {
     display: grid;
     gap: 5px;
     padding: 10px;
@@ -1049,20 +1045,20 @@ button:disabled {
     background: var(--success-bg)
 }
 
-.calculation.rejected-calc {
+.sim-calculation.sim-rejected-calc {
     border-color: #fca5a5;
     background: var(--danger-bg)
 }
 
-.accepted-calc b {
+.sim-accepted-calc b {
     color: #166534
 }
 
-.rejected-calc b {
+.sim-rejected-calc b {
     color: #991b1b
 }
 
-.educational-note {
+.sim-educational-note {
     margin: 0;
     color: var(--text-muted);
     font-size: 13px;
@@ -1071,14 +1067,14 @@ button:disabled {
 
 
 
-.pseudocode-disclosure {
+.sim-pseudocode-disclosure {
     width: 100%;
     min-width: 0;
     padding: 0;
     overflow: hidden
 }
 
-.pseudocode-header {
+.sim-pseudocode-header {
     position: relative;
     min-height: 48px;
     padding: 0 90px 0 20px;
@@ -1088,14 +1084,14 @@ button:disabled {
     justify-content: center;
 }
 
-.pseudocode-title {
+.sim-pseudocode-title {
     color: #1d2a6d;
     font-size: 15px;
     font-weight: 700;
     text-align: center;
 }
 
-.pseudocode-toggle {
+.sim-pseudocode-toggle {
     position: absolute;
     right: 16px;
     top: 50%;
@@ -1111,48 +1107,48 @@ button:disabled {
     cursor: pointer;
 }
 
-.pseudocode-toggle:hover {
+.sim-pseudocode-toggle:hover {
     background: rgba(29, 42, 109, 0.08);
     border-radius: 6px;
 }
 
-.pseudocode-toggle:focus-visible {
+.sim-pseudocode-toggle:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
 
-.pseudocode-content {
+.sim-pseudocode-content {
     padding: 0 16px 16px;
     border-top: 1px solid var(--border)
 }
 
-.pseudocode-content h3 {
+.sim-pseudocode-content h3 {
     margin: 12px 0 8px;
     color: var(--text);
     font-size: 16px
 }
 
-.pseudocode ol {
+.sim-pseudocode ol {
     margin: 0;
     padding-left: 22px;
     color: var(--text-muted);
     font: 12px/1.75 ui-monospace, SFMono-Regular, Menlo, monospace
 }
 
-.pseudocode li {
+.sim-pseudocode li {
     padding: 1px 4px;
     white-space: pre-wrap
 }
 
-.pseudocode .active-line {
+.sim-pseudocode .sim-active-line {
     border-radius: 4px;
     background: var(--info-bg);
     color: var(--primary-dark);
     font-weight: 700
 }
 
-.region-growing-lab .process-layout,
-.region-growing-lab .explain-stack {
+.sim-region-growing-lab .sim-process-layout,
+.sim-region-growing-lab .sim-explain-stack {
     width: 100%;
     padding: 0px 10px;
     min-width: 0;
@@ -1164,14 +1160,14 @@ button:disabled {
 
 
 /* Queue; removal is an absolute animation layer, independent of live items. */
-.queue-card {
+.sim-queue-card {
     position: relative;
     padding: 12px;
     border-color: #d9e3f0;
     box-shadow: none
 }
 
-.queue-card .card-heading {
+.sim-queue-card .sim-card-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1179,14 +1175,14 @@ button:disabled {
     margin-bottom: 9px
 }
 
-.queue-card .card-heading p {
+.sim-queue-card .sim-card-heading p {
     margin: 0;
     color: var(--text);
     font-size: 13px;
     font-weight: 700
 }
 
-.queue-count {
+.sim-queue-count {
     padding: 4px 7px;
     border-radius: 99px;
     background: var(--info-bg);
@@ -1196,11 +1192,11 @@ button:disabled {
     white-space: nowrap
 }
 
-.queue-shell {
+.sim-queue-shell {
     position: relative
 }
 
-.queue-track {
+.sim-queue-track {
     display: grid;
     grid-template-columns: 48px minmax(0, 1fr) 48px;
     align-items: center;
@@ -1211,7 +1207,7 @@ button:disabled {
     background: #f8fafc
 }
 
-.queue-label {
+.sim-queue-label {
     color: var(--text-muted);
     font-size: 11px;
     font-weight: 800;
@@ -1219,15 +1215,15 @@ button:disabled {
     text-transform: uppercase
 }
 
-.queue-label--back::after {
+.sim-queue-label--back::after {
     content: " →"
 }
 
-.queue-label--front::before {
+.sim-queue-label--front::before {
     content: "← "
 }
 
-.queue-items {
+.sim-queue-items {
     display: flex;
     align-items: center;
     min-width: 0;
@@ -1236,7 +1232,7 @@ button:disabled {
     padding: 2px
 }
 
-.queue-item {
+.sim-queue-item {
     flex: 0 0 auto;
     padding: 8px;
     border: 1px solid #93c5fd;
@@ -1245,14 +1241,14 @@ button:disabled {
     color: #1e40af;
     font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace;
     white-space: nowrap;
-    animation: queue-enter .25s ease-out
+    animation: sim-queue-enter .25s ease-out
 }
 
-.queue-item+.queue-item {
+.sim-queue-item+.sim-queue-item {
     margin-left: 5px
 }
 
-.empty-queue {
+.sim-empty-queue {
     width: 100%;
     color: var(--text-muted);
     font-size: 12px;
@@ -1260,7 +1256,7 @@ button:disabled {
     text-align: center
 }
 
-.queue-animation-layer {
+.sim-queue-animation-layer {
     position: absolute;
     z-index: 5;
     top: -34px;
@@ -1268,24 +1264,24 @@ button:disabled {
     pointer-events: none
 }
 
-.queue-removed {
+.sim-queue-removed {
     display: flex;
     align-items: center;
     gap: 5px
 }
 
-.queue-label--removed {
+.sim-queue-label--removed {
     color: var(--danger)
 }
 
-.queue-item--removed {
+.sim-queue-item--removed {
     border-color: var(--danger);
     background: var(--danger);
     color: #fff;
-    animation: queue-dequeue .6s ease-out forwards
+    animation: sim-queue-dequeue .6s ease-out forwards
 }
 
-@keyframes queue-enter {
+@keyframes sim-queue-enter {
     from {
         opacity: 0;
         transform: translateY(-4px)
@@ -1297,7 +1293,7 @@ button:disabled {
     }
 }
 
-@keyframes queue-dequeue {
+@keyframes sim-queue-dequeue {
     0% {
         opacity: 1;
         transform: scale(1)
@@ -1310,39 +1306,39 @@ button:disabled {
 }
 
 @media(max-width:1050px) {
-    .region-growing-lab .flex-container {
+    .sim-region-growing-lab .sim-flex-container {
         flex-wrap: wrap
     }
 
-    .flex-item-left {
+    .sim-flex-item-left {
         flex: 1 1 100%;
         max-width: none
     }
 
-    .left-panel-stack {
+    .sim-left-panel-stack {
         grid-template-columns: repeat(3, minmax(0, 1fr))
     }
 
-    .process-layout {
+    .sim-process-layout {
         grid-template-columns: 1fr
     }
 
-    .input-output-row {
+    .sim-input-output-row {
         grid-template-columns: minmax(0, 1fr)
     }
 
-    .visual-flow-arrow {
+    .sim-visual-flow-arrow {
         height: 20px;
         transform: rotate(90deg)
     }
 }
 
 @media(max-width:700px) {
-    .region-growing-lab #main-box {
+    .sim-region-growing-lab #sim-main-box {
         flex-direction: column
     }
 
-    .region-growing-lab #top-header {
+    .sim-region-growing-lab #sim-top-header {
         position: relative;
         display: flex;
         flex-direction: column;
@@ -1354,36 +1350,36 @@ button:disabled {
         padding: 6px 10px
     }
 
-    .region-growing-lab .header-heading {
+    .sim-region-growing-lab .sim-header-heading {
         flex: none;
         width: 100%;
         font-size: 1.2rem
     }
 
-    .region-growing-lab #header_button {
+    .sim-region-growing-lab #sim-header-button {
         width: 100%;
         flex-wrap: wrap;
         justify-content: center;
         padding-right: 0
     }
 
-    .region-growing-lab #main-box {
+    .sim-region-growing-lab #sim-main-box {
         padding-top: 0;
         padding-bottom: 28px
     }
 
-    .region-growing-lab #mainbox {
+    .sim-region-growing-lab #sim-mainbox {
         width: 100%;
         padding: 10px
     }
 
-    .left-panel-stack {
+    .sim-left-panel-stack {
         grid-template-columns: 1fr
     }
 
 
 
-    .state-queue-panel {
+    .sim-state-queue-panel {
         grid-template-columns: minmax(0, 1fr);
         gap: 14px;
         padding: 12px
@@ -1391,63 +1387,170 @@ button:disabled {
 
     
 
-    .explanation-content {
+    .sim-explanation-content {
         gap: 12px;
         padding: 12px
     }
 
-    .queue-track {
+    .sim-queue-track {
         grid-template-columns: 40px minmax(0, 1fr) 40px
     }
 
-    .visual-section .card-body-derivative {
+    .sim-visual-section .sim-card-body-derivative {
         padding: 12px
     }
 }
 
 @media(max-width:420px) {
-    .region-growing-lab #top-header {
+    .sim-region-growing-lab #sim-top-header {
         flex-direction: column
     }
 
-    .region-growing-lab .header-heading {
+    .sim-region-growing-lab .sim-header-heading {
         width: 100%;
         font-size: 1rem
     }
 
-    .region-growing-lab #header_button {
+    .sim-region-growing-lab #sim-header-button {
         gap: 4px;
         padding-right: 0;
         flex-wrap: wrap
     }
 
-    .instruction-btn,
-    .tutor-btn {
+    .sim-instruction-btn,
+    .sim-tutor-btn {
         height: 34px;
         padding: 5px 9px;
         font-size: 12px
     }
 
-    .voice-btn img {
+    .sim-voice-btn img {
         width: 30px !important
     }
 
-    .button-grid {
+    .sim-button-grid {
         grid-template-columns: 1fr
     }
 
-    .grid-wrap {
+    .sim-grid-wrap {
         width: 100%
     }
-    .wide-button {
+    .sim-wide-button {
         width: 100%;
     }
 
-    .legend {
+    .sim-legend {
         gap: 7px 10px
     }
 }
 
-.pixel:disabled {
+.sim-pixel:disabled {
     opacity: 1
+}
+
+/* Layout when the simulation is displayed inside the GrowingPage dialog. */
+.sim-rg-concept-dialog-content .sim-region-growing-lab {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab #sim-main-box {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab #sim-mainbox {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    padding: 10px 16px;
+    overflow: auto;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab #sim-bottom-footer {
+    display: none;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab #sim-top-header {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 62px;
+    padding: 5px 16px;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab .sim-header-heading {
+    min-width: 0;
+    text-align: left;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab #sim-header-button {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding-right: 0;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab #sim-header-button > button {
+    width: auto;
+    min-width: 0;
+    flex: 0 0 auto;
+}
+
+.sim-rg-concept-close-control {
+    height: 38px;
+    padding: 6px 16px;
+    border: 0;
+    border-radius: 20px;
+    background: #fff;
+    color: #1d2a6d;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sim-rg-concept-close-control:hover {
+    background: #eaf1f9;
+}
+
+@media (max-width: 540px) {
+    .sim-rg-concept-dialog-content .sim-region-growing-lab #sim-top-header {
+        flex-direction: column;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        padding: 6px 8px;
+    }
+
+    .sim-rg-concept-dialog-content .sim-region-growing-lab .sim-header-heading {
+        flex: 0 0 auto;
+        width: 100%;
+        text-align: center;
+        font-size: 1rem;
+    }
+
+    .sim-rg-concept-dialog-content .sim-region-growing-lab #sim-header-button {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    .sim-rg-concept-dialog-content .sim-region-growing-lab #sim-header-button > button {
+        height: 34px;
+        padding: 5px 9px;
+        font-size: 0.75rem;
+    }
 }

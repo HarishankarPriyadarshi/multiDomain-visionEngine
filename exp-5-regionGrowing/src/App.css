@@ -510,89 +510,13 @@ ol {
   justify-content: center;
 }
 
-.rg-concept-dialog-content {
+.sim-rg-concept-dialog-content {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
   padding: 0 !important;
   overflow: hidden !important;
-}
-
-.rg-concept-dialog-content .region-growing-lab #main-box {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 100%;
-  height: 100%;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-}
-
-.rg-concept-dialog-content .region-growing-lab {
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.rg-concept-dialog-content .region-growing-lab #mainbox {
-  position: relative;
-  inset: auto;
-  flex: 1 1 auto;
-  width: 100%;
-  min-height: 0;
-  padding: 10px 16px;
-  overflow: auto;
-}
-
-.rg-concept-dialog-content .region-growing-lab #bottom-footer {
-  display: none;
-}
-
-.rg-concept-dialog-content .region-growing-lab #top-header {
-  position: relative !important;
-  inset: auto !important;
-  z-index: 1;
-  flex: 0 0 auto;
-  width: 100%;
-  min-height: 62px;
-  padding: 5px 16px;
-}
-
-.rg-concept-dialog-content .region-growing-lab .header-heading {
-  min-width: 0;
-  text-align: left;
-}
-
-.rg-concept-dialog-content .region-growing-lab #header_button {
-  width: auto;
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
-  gap: 8px;
-  padding-right: 0;
-}
-
-.rg-concept-dialog-content .region-growing-lab #header_button > button {
-  width: auto;
-  min-width: 0;
-  flex: 0 0 auto;
-}
-
-.rg-concept-close-control {
-  height: 38px;
-  padding: 6px 16px;
-  border: 0;
-  border-radius: 20px;
-  background: #fff;
-  color: #1d2a6d;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rg-concept-close-control:hover {
-  background: #eaf1f9;
 }
 
 .MuiBackdrop-root.rg-concept-backdrop {
@@ -638,6 +562,7 @@ ol {
   padding-top: 64px;
   background-color: #f2f9ff;
   color: #333;
+  font-family: Manrope, Arial, sans-serif;
 }
 
 .region-growing-page #top-header {
@@ -1459,34 +1384,6 @@ background: #6c381200 !important;
   .rg-concept-dialog {
     width: calc(100vw - 24px);
     max-width: calc(100vw - 24px);
-  }
-
-  .rg-concept-dialog-content .region-growing-lab #top-header {
-    flex-direction: column;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px;
-    padding: 6px 8px;
-  }
-
-  .rg-concept-dialog-content .region-growing-lab .header-heading {
-    flex: 0 0 auto;
-    width: 100%;
-    text-align: center;
-    font-size: 1rem;
-  }
-
-  .rg-concept-dialog-content .region-growing-lab #header_button {
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px;
-  }
-
-  .rg-concept-dialog-content .region-growing-lab #header_button > button {
-    height: 34px;
-    padding: 5px 9px;
-    font-size: 0.75rem;
   }
 
   .region-growing-page #mainbox {
