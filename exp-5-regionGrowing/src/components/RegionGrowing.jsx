@@ -146,10 +146,7 @@ export const RegionGrowing = ({ onClose }) => {
               </ol>
 
               <footer className="sim-instructions-dialog-footer">
-                <p className="sim-instructions-note">
-                  <strong>Note:</strong> A seed pixel must be selected before
-                  starting the simulation.
-                </p>
+
                 <button
                   className="sim-instructions-close"
                   type="button"
@@ -178,10 +175,6 @@ export const RegionGrowing = ({ onClose }) => {
                       <h4>
                         Generated Grayscale Image ({sim.size} × {sim.size})
                       </h4>
-                      {/* <p className="sim-section-heading-p">
-                                                Click any pixel to establish the fixed intensity
-                                                reference.
-                                            </p> */}
                     </div>
                     <div className="sim-card-body-derivative">
                       <PixelGrid
@@ -191,7 +184,7 @@ export const RegionGrowing = ({ onClose }) => {
                         interactive
                         onSelect={sim.selectSeed}
                       />
-                      <Legend />
+                      {sim.hasStarted && <Legend />}
                     </div>
                   </div>
 
@@ -204,9 +197,6 @@ export const RegionGrowing = ({ onClose }) => {
                       <h4>
                         Pixel Intensity Matrix ({sim.size} × {sim.size})
                       </h4>
-                      {/* <p className="sim-section-heading-p">
-                                                        Every value exactly matches its grayscale image.
-                                                    </p> */}
                     </div>
                     <div className="sim-card-body-derivative">
                       <PixelGrid
@@ -219,9 +209,11 @@ export const RegionGrowing = ({ onClose }) => {
                   </div>
                 </div>
 
-                <div className="sim-process-layout">
-                  <Explanation sim={sim} />
-                </div>
+                {sim.hasStarted && (
+                  <div className="sim-process-layout">
+                    <Explanation sim={sim} />
+                  </div>
+                )}
               </section>
             </div>
           </div>

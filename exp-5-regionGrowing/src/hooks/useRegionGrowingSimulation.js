@@ -2,6 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { generateStructuredImage } from "../utils/generateStructuredImage";
 import { getNeighbours, keyOf } from "../utils/regionGrowingUtils";
 
+const DEFAULT_SIZE = 8;
+const DEFAULT_THRESHOLD = 20;
+const DEFAULT_CONNECTIVITY = 4;
+const DEFAULT_SPEED = 2;
+
 const initialProcess = () => ({
   phase: "SELECT_SEED",
   queue: [],
@@ -19,21 +24,37 @@ const initialProcess = () => ({
 });
 
 export function useRegionGrowingSimulation() {
-  const [size, setSize] = useState(8);
-  const [image, setImage] = useState(() => generateStructuredImage(8));
-  const [threshold, setThresholdState] = useState(20);
-  const [connectivity, setConnectivityState] = useState(4);
+  const [size, setSize] = useState(DEFAULT_SIZE);
+  const [image, setImage] = useState(() => generateStructuredImage(DEFAULT_SIZE));
+  const [threshold, setThresholdState] = useState(DEFAULT_THRESHOLD);
+  const [connectivity, setConnectivityState] = useState(DEFAULT_CONNECTIVITY);
   const [seed, setSeed] = useState(null);
   const [process, setProcess] = useState(initialProcess);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [speed, setSpeed] = useState(2);
+  const [speed, setSpeed] = useState(DEFAULT_SPEED);
   const [history, setHistory] = useState([]);
+  const [hasStarted, setHasStarted] = useState(false);
 
   const resetState = useCallback(() => {
     setIsPlaying(false);
     setSeed(null);
     setProcess(initialProcess());
     setHistory([]);
+    setHasStarted(false);
+  }, []);
+
+  const resetProgress = useCallback((selectedSeed) => {
+    setIsPlaying(false);
+    setHistory([]);
+    setHasStarted(false);
+    setProcess({
+      ...initialProcess(),
+      ...(selectedSeed && {
+        phase: "ADD_SEED",
+        message: `Seed selected at (${selectedSeed.row + 1}, ${selectedSeed.col + 1}). Its intensity stays fixed throughout the simulation.`,
+        stepCount: 1,
+      }),
+    });
   }, []);
 
   const snapshotState = useCallback(() => ({
@@ -58,6 +79,11 @@ export function useRegionGrowingSimulation() {
 
   const reset = useCallback(() => {
     resetState();
+    setSize(DEFAULT_SIZE);
+    setImage(generateStructuredImage(DEFAULT_SIZE));
+    setThresholdState(DEFAULT_THRESHOLD);
+    setConnectivityState(DEFAULT_CONNECTIVITY);
+
   }, [resetState]);
 
   const generate = useCallback(() => {
@@ -66,6 +92,7 @@ export function useRegionGrowingSimulation() {
     setSeed(null);
     setProcess(initialProcess());
     setHistory([]);
+    setHasStarted(false);
   }, [size]);
 
   const changeSize = useCallback((next) => {
@@ -75,25 +102,27 @@ export function useRegionGrowingSimulation() {
     setSeed(null);
     setProcess(initialProcess());
     setHistory([]);
+    setHasStarted(false);
   }, []);
 
   const setThreshold = useCallback((next) => {
     setThresholdState(next);
     if (seed) {
-      resetState();
+      resetProgress(seed);
     }
-  }, [seed, resetState]);
+  }, [seed, resetProgress]);
 
   const setConnectivity = useCallback((next) => {
     setConnectivityState(next);
     if (seed) {
-      resetState();
+      resetProgress(seed);
     }
-  }, [seed, resetState]);
+  }, [seed, resetProgress]);
 
   const selectSeed = useCallback((row, col) => {
-    if (process.phase !== "SELECT_SEED") return;
+    setIsPlaying(false);
     setHistory([]);
+    setHasStarted(false);
     setSeed({ row, col, intensity: image[row][col] });
     setProcess({
       ...initialProcess(),
@@ -101,7 +130,7 @@ export function useRegionGrowingSimulation() {
       message: `Seed selected at (${row + 1}, ${col + 1}). Its intensity stays fixed throughout the simulation.`,
       stepCount: 1,
     });
-  }, [image, process.phase]);
+  }, [image]);
 
   const stepBackward = useCallback(() => {
     if (!history.length) return;
@@ -118,6 +147,7 @@ export function useRegionGrowingSimulation() {
 
   const step = useCallback((fromPlayback = false) => {
     if (!seed || process.phase === "COMPLETE") return;
+    setHasStarted(true);
     setHistory((current) => [...current, snapshotState()]);
     // A manual advance pauses playback; a timer-driven advance keeps the one
     // playback loop alive until the algorithm reaches COMPLETE.
@@ -228,6 +258,11 @@ export function useRegionGrowingSimulation() {
     return () => window.clearTimeout(timer);
   }, [isPlaying, process, seed, speed, step]);
 
+  const togglePlaying = useCallback(() => {
+    if (!isPlaying) setHasStarted(true);
+    setIsPlaying(!isPlaying);
+  }, [isPlaying]);
+
   return {
     size,
     image,
@@ -236,6 +271,7 @@ export function useRegionGrowingSimulation() {
     seed,
     process,
     isPlaying,
+    hasStarted,
     speed,
     history,
     changeSize,
@@ -246,7 +282,7 @@ export function useRegionGrowingSimulation() {
     step,
     previousStep: stepBackward,
     reset,
-    setIsPlaying,
+    togglePlaying,
     setSpeed,
   };
 }

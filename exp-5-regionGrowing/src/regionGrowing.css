@@ -19,7 +19,7 @@
     --current: #ea580c;
     --neighbour: #0ea5e9;
     --candidate: #7c3aed;
-    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     color: var(--text);
     box-sizing: border-box;
 }
@@ -67,6 +67,14 @@
     padding-right: 10px
 }
 
+.sim-region-growing-lab #sim-header-button > button {
+    transition: transform .16s ease;
+}
+
+.sim-region-growing-lab #sim-header-button > button:hover {
+    transform: translateY(-2px);
+}
+
 .sim-voice-btn {
     display: grid;
     place-items: center;
@@ -82,7 +90,7 @@
     padding: 6px 16px;
     border: 0;
     border-radius: 20px;
-    font-weight: 700;
+    font-weight: 700 !important;
     cursor: pointer
 }
 
@@ -162,14 +170,14 @@
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
-    cursor: pointer
+    cursor: pointer;
 }
 
 .sim-instructions-list {
     display: block;
     counter-reset: instruction-step;
     margin: 0;
-    padding: 10px 36px 4px;
+    padding: 11px 11px 11px 11px;
     list-style: none;
     font-size: 13px;
     line-height: 1.6
@@ -182,10 +190,6 @@
     padding-left: 0
 }
 
-.sim-instructions-list li::before {
-    content: "Step " counter(instruction-step) ": ";
-    font-weight: 700
-}
 
 .sim-instructions-dialog-footer {
     display: flex;
@@ -436,7 +440,7 @@
     padding: 8px 12px;
     border-radius: 8px;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 700 !important;
     line-height: 1.2;
     cursor: pointer;
     transition: background .16s, border-color .16s, transform .16s, box-shadow .16s
@@ -570,9 +574,22 @@
 }
 
 .sim-seed-status--warning {
-    border-color: #fdba74;
-    background: var(--warning-bg);
-    color: #9a3412
+    border-color: #fca5a5;
+    background: linear-gradient(135deg, #fff1f2, #fef2f2);
+    color: #b91c1c;
+    animation: sim-seed-warning-pulse 1.8s ease-in-out infinite
+}
+
+.sim-seed-status--warning .sim-seed-status__icon {
+    display: grid;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #fff;
+    font-size: 13px;
 }
 
 /* Pixel state priority: seed marker stays visible; candidate > current > neighbour > result. */
@@ -777,6 +794,17 @@
 @keyframes sim-pixel-pulse {
     50% {
         filter: brightness(1.12)
+    }
+}
+
+@keyframes sim-seed-warning-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgb(220 38 38 / 28%);
+    }
+
+    50% {
+        box-shadow: 0 0 0 6px rgb(220 38 38 / 0%);
     }
 }
 
@@ -1163,6 +1191,8 @@
 /* Queue; removal is an absolute animation layer, independent of live items. */
 .sim-queue-card {
     position: relative;
+    width: 100%;
+    min-width: 0;
     padding: 12px;
     border-color: #d9e3f0;
     box-shadow: none
@@ -1194,11 +1224,15 @@
 }
 
 .sim-queue-shell {
-    position: relative
+    position: relative;
+    width: 100%;
+    min-width: 0
 }
 
 .sim-queue-track {
     display: grid;
+    width: 100%;
+    min-width: 0;
     grid-template-columns: 48px minmax(0, 1fr) 48px;
     align-items: center;
     min-height: 62px;
@@ -1216,6 +1250,21 @@
     text-transform: uppercase
 }
 
+.sim-queue-scroll-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.sim-queue-scroll-button:hover {
+    color: var(--primary-dark);
+}
+
+.sim-queue-scroll-button:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
 .sim-queue-label--back::after {
     content: " →"
 }
@@ -1227,10 +1276,30 @@
 .sim-queue-items {
     display: flex;
     align-items: center;
+    width: 100%;
+    max-width: 100%;
     min-width: 0;
     min-height: 42px;
     overflow-x: auto;
-    padding: 2px
+    overflow-y: hidden;
+    padding: 2px;
+    scrollbar-color: #93c5fd #e2e8f0;
+    scrollbar-width: thin
+}
+
+.sim-queue-items::-webkit-scrollbar {
+    height: 8px
+}
+
+.sim-queue-items::-webkit-scrollbar-track {
+    border-radius: 999px;
+    background: #e2e8f0
+}
+
+.sim-queue-items::-webkit-scrollbar-thumb {
+    border: 2px solid #e2e8f0;
+    border-radius: 999px;
+    background: #93c5fd
 }
 
 .sim-queue-item {
@@ -1449,6 +1518,12 @@
     opacity: 1
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .sim-seed-status--warning {
+        animation: none;
+    }
+}
+
 /* Layout when the simulation is displayed inside the GrowingPage dialog. */
 .sim-rg-concept-dialog-content .sim-region-growing-lab {
     width: 100%;
@@ -1519,7 +1594,7 @@
     border-radius: 20px;
     background: #fff;
     color: #1d2a6d;
-    font-weight: 700;
+    font-weight: 700 !important;
     cursor: pointer;
 }
 

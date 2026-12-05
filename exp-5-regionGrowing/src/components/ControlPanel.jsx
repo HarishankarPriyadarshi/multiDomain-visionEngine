@@ -33,20 +33,6 @@ export function ControlPanel({ sim }) {
         </div>
         <div className="sim-subbox-body">
           <section className="sim-control-section">
-            <p className="sim-section-label">Select Seed</p>
-            <div className={`sim-seed-status ${hasSeed ? "sim-seed-status--success" : "sim-seed-status--warning"}`}>
-              {hasSeed ? (
-                <>
-                  <span className="sim-seed-status__icon">✓</span>
-                  <span><strong>Seed Selected</strong><small>Row {sim.seed.row + 1} · Column {sim.seed.col + 1} · Intensity {sim.seed.intensity}</small></span>
-                </>
-              ) : (
-                <>
-                  <span className="sim-seed-status__icon">✖</span>
-                  <span><strong>No seed selected</strong><small>Click a pixel in the grayscale image to select the seed.</small></span>
-                </>
-              )}
-            </div>
 
             <label className="sim-section-label" htmlFor="sim-connectivity">Connectivity</label>
             <select
@@ -76,6 +62,25 @@ export function ControlPanel({ sim }) {
               <span>0</span>
               <span>100</span>
             </div>
+                        <p className="sim-section-label">Select Seed</p>
+            <div
+              className={`sim-seed-status ${hasSeed ? "sim-seed-status--success" : "sim-seed-status--warning"}`}
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {hasSeed ? (
+                <>
+                  <span className="sim-seed-status__icon">✓</span>
+                  <span><strong>Seed Selected</strong><small>Row {sim.seed.row + 1} · Column {sim.seed.col + 1} · Intensity {sim.seed.intensity}</small></span>
+                </>
+              ) : (
+                <>
+                  <span className="sim-seed-status__icon">✖</span>
+                  <span><strong>No seed selected</strong><small>Click a pixel in the grayscale image to select the seed.</small></span>
+                </>
+              )}
+            </div>
+
           </section>
         </div>
       </div>
@@ -124,7 +129,7 @@ export function ControlPanel({ sim }) {
               </button>
               <button
                 className="sim-button-primary"
-                onClick={() => sim.setIsPlaying(!sim.isPlaying)}
+                onClick={sim.togglePlaying}
                 disabled={!hasSeed || sim.process.phase === "COMPLETE"}
               >
                 {sim.isPlaying ? "❚❚ Pause" : "▶ Play"}
