@@ -272,13 +272,16 @@
     }
 
     .sim-region-growing-lab #sim-mainbox {
+        display: flex;
+        flex-direction: column;
         flex: 1 1 auto;
         min-height: 0;
         overflow: hidden
     }
 
     .sim-region-growing-lab .sim-flex-container {
-        height: 100%;
+        flex: 1 1 auto;
+        height: auto;
         min-height: 0;
         align-items: stretch;
         flex-wrap: nowrap
@@ -290,7 +293,7 @@
     }
 
     .sim-region-growing-lab .sim-flex-item-right {
-        height: 100%;
+        height: auto;
         overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior-y: contain;
@@ -299,10 +302,11 @@
     }
 
     .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar {
-        width: 8px
+        width: 9px
     }
 
     .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar-track {
+        margin: 6px 0;
         border-radius: 999px;
         background: #e9f1fa
     }
@@ -314,6 +318,36 @@
     }
 
     .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar-thumb:hover {
+        background: #1d2a6d
+    }
+}
+
+@media (max-width: 1050px) {
+    .sim-region-growing-lab {
+        height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-color: #8fb5da #e9f1fa;
+        scrollbar-width: thin
+    }
+
+    .sim-region-growing-lab::-webkit-scrollbar {
+        width: 9px
+    }
+
+    .sim-region-growing-lab::-webkit-scrollbar-track {
+        border-radius: 999px;
+        background: #e9f1fa
+    }
+
+    .sim-region-growing-lab::-webkit-scrollbar-thumb {
+        border: 2px solid #e9f1fa;
+        border-radius: 999px;
+        background: #8fb5da
+    }
+
+    .sim-region-growing-lab::-webkit-scrollbar-thumb:hover {
         background: #1d2a6d
     }
 }
@@ -1526,6 +1560,8 @@
 
 /* Layout when the simulation is displayed inside the GrowingPage dialog. */
 .sim-rg-concept-dialog-content .sim-region-growing-lab {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     min-height: 0;
@@ -1535,9 +1571,10 @@
 .sim-rg-concept-dialog-content .sim-region-growing-lab #sim-main-box {
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
     width: 100%;
     max-width: 100%;
-    height: 100%;
+    height: auto;
     min-height: 0;
     margin: 0;
     padding: 0;
@@ -1545,13 +1582,80 @@
 }
 
 .sim-rg-concept-dialog-content .sim-region-growing-lab #sim-mainbox {
+    display: flex;
+    flex-direction: column;
     position: relative;
     inset: auto;
     flex: 1 1 auto;
     width: 100%;
     min-height: 0;
     padding: 10px 16px;
-    overflow: auto;
+    overflow: hidden;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab .sim-flex-container {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    align-items: stretch;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab .sim-flex-item-right {
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-color: #8fb5da #e9f1fa;
+    scrollbar-width: thin;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar {
+    width: 9px;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar-track {
+    margin: 6px 0;
+    border-radius: 999px;
+    background: #e9f1fa;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar-thumb {
+    border: 2px solid #e9f1fa;
+    border-radius: 999px;
+    background: #8fb5da;
+}
+
+.sim-rg-concept-dialog-content .sim-region-growing-lab .sim-flex-item-right::-webkit-scrollbar-thumb:hover {
+    background: #1d2a6d;
+}
+
+@media (max-width: 1050px) {
+    .sim-rg-concept-dialog-content .sim-region-growing-lab {
+        display: block;
+        height: auto;
+        overflow: visible;
+    }
+
+    .sim-rg-concept-dialog-content .sim-region-growing-lab #sim-main-box {
+        flex: initial;
+        height: auto;
+        overflow: visible;
+    }
+
+    .sim-rg-concept-dialog-content .sim-region-growing-lab #sim-mainbox {
+        flex: 1 0 auto;
+        overflow: visible;
+    }
+
+    .sim-rg-concept-dialog-content .sim-region-growing-lab .sim-flex-container {
+        height: auto;
+        align-items: flex-start;
+    }
+
+    .sim-rg-concept-dialog-content .sim-region-growing-lab .sim-flex-item-right {
+        height: auto;
+        overflow: visible;
+    }
 }
 
 .sim-rg-concept-dialog-content .sim-region-growing-lab #sim-bottom-footer {
@@ -1559,8 +1663,10 @@
 }
 
 .sim-rg-concept-dialog-content .sim-region-growing-lab #sim-top-header {
-    position: relative !important;
-    inset: auto !important;
+    position: sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    right: auto !important;
     z-index: 1;
     flex: 0 0 auto;
     width: 100%;

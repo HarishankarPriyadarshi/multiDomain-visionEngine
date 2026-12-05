@@ -102,7 +102,7 @@ export function ControlPanel({ sim }) {
                 type="range"
                 min="0.5"
                 max="100"
-                step="0.5"
+                step="1"
                 value={sim.speed}
                 onChange={(e) => sim.setSpeed(Number(e.target.value))}
               />

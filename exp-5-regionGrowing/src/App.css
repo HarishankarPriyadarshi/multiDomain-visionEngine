@@ -521,6 +521,35 @@ ol {
   background: #f5f7fb;
 }
 
+@media (max-width: 1050px) {
+  .sim-rg-concept-dialog-content {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    scrollbar-color: #8fb5da #e9f1fa;
+    scrollbar-width: thin;
+  }
+
+  .sim-rg-concept-dialog-content::-webkit-scrollbar {
+    width: 9px;
+  }
+
+  .sim-rg-concept-dialog-content::-webkit-scrollbar-track {
+    border-radius: 999px;
+    background: #e9f1fa;
+  }
+
+  .sim-rg-concept-dialog-content::-webkit-scrollbar-thumb {
+    border: 2px solid #e9f1fa;
+    border-radius: 999px;
+    background: #8fb5da;
+  }
+
+  .sim-rg-concept-dialog-content::-webkit-scrollbar-thumb:hover {
+    background: #1d2a6d;
+  }
+}
+
 .MuiBackdrop-root.rg-concept-backdrop {
   position: fixed !important;
   inset: 0 !important;
