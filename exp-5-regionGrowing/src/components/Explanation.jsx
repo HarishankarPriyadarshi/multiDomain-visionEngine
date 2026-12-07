@@ -83,7 +83,12 @@ export function Explanation({ sim }) {
                   <b>{seed ? coordinate(seed) : "None"}</b>
                   <b>{seed ? seed.intensity : "—"}</b>
                 </div>
-
+                {/* Threshold */}
+                <div className="sim-threshold-row">
+                  <span>Threshold</span>
+                  <b></b>
+                  <b>{threshold}</b>
+                </div>
                 {/* Current Pixel */}
                 <div>
                   <span>Current pixel</span>
@@ -101,86 +106,42 @@ export function Explanation({ sim }) {
                   </b>
                   <b>{process.candidate ? candidateVal : "—"}</b>
                 </div>
-
-                {/* Threshold */}
-                <div className="sim-threshold-row">
-                  <span>Threshold</span>
-                  <b></b>
-                  <b>{threshold}</b>
-                </div>
               </div>
             </section>
-            <QueueVisualizer
-              queue={sim.process.queue}
-              lastDequeued={process.lastDequeued}
-            />
-          </div>
-          {decision && (
-            <section
-              className={`sim-calculation ${decision.accepted ? "sim-accepted-calc" : "sim-rejected-calc"}`}
-            >
-              <span>Fixed-seed comparison</span>
-              <strong>
-                | {decision.value} − {seed ? seed.intensity : 0} | ={" "}
-                {decision.difference}
-              </strong>
+            {decision && (
+              <section
+                className={`sim-calculation ${decision.accepted ? "sim-accepted-calc" : "sim-rejected-calc"}`}
+              >
+                <span>Fixed-seed comparison</span>
+                <strong>
+                  | {decision.value} − {seed ? seed.intensity : 0} | ={" "}
+                  {decision.difference}
+                </strong>
 
-              <b>
-                {decision.difference} {decision.accepted ? "≤" : ">"}{" "}
-                {threshold}
-              </b>
-              <p className="sim-educational-note">
-                {decision
-                  ? decision.accepted
-                    ? "This spatially connected pixel is within the fixed seed intensity threshold, so BFS adds it to the growing region."
-                    : "This connected pixel differs too much from the original seed. It remains outside the region."
-                  : "Region Growing checks only connected neighbours; it never searches the whole image for similar pixels."}
-              </p>
-              <h5>
-                Decision · {decision.accepted ? "✓ Accepted" : "✖ Rejected"}
-              </h5>
-            </section>
-          )}
+                <b>
+                  {decision.difference} {decision.accepted ? "≤" : ">"}{" "}
+                  {threshold}
+                </b>
+                <p className="sim-educational-note">
+                  {decision
+                    ? decision.accepted
+                      ? "This spatially connected pixel is within the fixed seed intensity threshold, so BFS adds it to the growing region."
+                      : "This connected pixel differs too much from the original seed. It remains outside the region."
+                    : "Region Growing checks only connected neighbours; it never searches the whole image for similar pixels."}
+                </p>
+                <h5>
+                  Decision · {decision.accepted ? "✓ Accepted" : "✖ Rejected"}
+                </h5>
+              </section>
+            )}
+          </div>
+
+          <QueueVisualizer
+            queue={sim.process.queue}
+            lastDequeued={process.lastDequeued}
+          />
         </div>
       </section>
-
-      {/* <div className="sim-card sim-pseudocode sim-pseudocode-disclosure">
-        <div className="sim-pseudocode-header">
-          <span className="sim-pseudocode-title">
-            {isPseudocodeOpen ? "Queue-based BFS Algorithm" : ""}
-          </span>
-
-          <button
-            type="button"
-            className="sim-pseudocode-toggle"
-            onClick={() => setIsPseudocodeOpen((open) => !open)}
-            aria-expanded={isPseudocodeOpen}
-          >
-            {isPseudocodeOpen ? "▼ Hide" : "▶   Show Queue-based BFS Algorithm"}
-          </button>
-        </div>
-
-        {isPseudocodeOpen && (
-          <div className="sim-pseudocode-content">
-            <h3>Pseudocode</h3>
-
-            <ol>
-              {code.map((text, index) => (
-                <li
-                  key={`${text}-${index}`}
-                  className={
-                    lineForPhase[process.phase] === index + 1
-                      ? "sim-active-line"
-                      : ""
-                  }
-                >
-                  {text}
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
-      </div> */}
     </div>
   );
 }
