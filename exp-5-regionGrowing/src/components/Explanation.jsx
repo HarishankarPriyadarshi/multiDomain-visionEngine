@@ -64,9 +64,8 @@ export function Explanation({ sim }) {
           id="sim-region-growing-explanation-content"
           hidden={!isExpanded}
         >
-          <section className="sim-explanation-section">
-            <p className="sim-step-message">{process.message}</p>
-          </section>
+
+
           <div className="sim-state-queue-panel">
             <section className="sim-current-state-section">
               <div className="sim-current-state-rows">
@@ -107,33 +106,43 @@ export function Explanation({ sim }) {
                   <b>{process.candidate ? candidateVal : "—"}</b>
                 </div>
               </div>
-            </section>
-            {decision && (
               <section
-                className={`sim-calculation ${decision.accepted ? "sim-accepted-calc" : "sim-rejected-calc"}`}
-              >
-                <span>Fixed-seed comparison</span>
-                <strong>
-                  | {decision.value} − {seed ? seed.intensity : 0} | ={" "}
-                  {decision.difference}
-                </strong>
-
-                <b>
-                  {decision.difference} {decision.accepted ? "≤" : ">"}{" "}
-                  {threshold}
-                </b>
-                <p className="sim-educational-note">
-                  {decision
+                className={`sim-calculation ${
+                  decision
                     ? decision.accepted
-                      ? "This spatially connected pixel is within the fixed seed intensity threshold, so BFS adds it to the growing region."
-                      : "This connected pixel differs too much from the original seed. It remains outside the region."
-                    : "Region Growing checks only connected neighbours; it never searches the whole image for similar pixels."}
-                </p>
-                <h5>
-                  Decision · {decision.accepted ? "✓ Accepted" : "✖ Rejected"}
-                </h5>
+                      ? "sim-accepted-calc"
+                      : "sim-rejected-calc"
+                    : "sim-neutral-calc"
+                }`}
+                aria-live="polite"
+              >
+                {decision ? (
+                  <>
+                    <span>Fixed-seed comparison</span>
+                    <strong>
+                      | {decision.value} − {seed ? seed.intensity : 0} | ={" "}
+                      {decision.difference}
+                    </strong>
+
+                    <b>
+                      {decision.difference} {decision.accepted ? "≤" : ">"}{" "}
+                      {threshold}
+                    </b>
+                    <p className="sim-educational-note">
+                      {decision.accepted
+                        ? "This spatially connected pixel is within the fixed seed intensity threshold, so BFS adds it to the growing region."
+                        : "This connected pixel differs too much from the original seed. It remains outside the region."}
+                    </p>
+                    <h5>
+                      Decision ·{" "}
+                      {decision.accepted ? "✓ Accepted" : "✖ Rejected"}
+                    </h5>
+                  </>
+                ) : (
+                  <p className="sim-step-message">{process.message}</p>
+                )}
               </section>
-            )}
+            </section>
           </div>
 
           <QueueVisualizer

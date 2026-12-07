@@ -2,7 +2,7 @@ import { coordinate } from "../utils/regionGrowingUtils";
 
 export function QueueVisualizer({ queue = [], lastDequeued = null }) {
   return (
-    <section className="sim-card sim-queue-card">
+    <section className="sim-queue-card">
       <div className="sim-card-heading">
         <div>
           <p>Processing Queue (BFS Traversal)</p>

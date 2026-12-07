@@ -912,6 +912,8 @@
 
 .sim-explanation-content {
     display: grid;
+    width: 100%;
+    min-width: 0;
     gap: 16px;
     padding: 16px
 }
@@ -922,14 +924,18 @@
 
 .sim-state-queue-panel {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0,1fr);
     align-items: start;
-    gap: 20px;
+
+    width: 100%;
+    max-width: 100%;
     min-width: 0;
     padding: 14px 16px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: #fff
+    background: #fff;
+
+
 }
 
 .sim-state-queue-panel>* {
@@ -938,11 +944,34 @@
 }
 
 .sim-current-state-section {
-    display: grid;
-    align-content: start;
-    gap: 8px
+ display: flex;
+  width: 100%;
+  gap: 5%;
+  flex-wrap: wrap;
+    
+}
+.sim-current-state-rows {
+  flex: 0 0 35%;
+  min-width: 0;
 }
 
+.sim-calculation {
+  flex: 0 0 60%;
+  min-width: 0;
+}
+@media (max-width: 768px) {
+  .sim-current-state-section {
+ 
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .sim-current-state-rows,
+  .sim-calculation {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+}
 .sim-current-state-section h5 {
     margin: 0;
     color: var(--text);
@@ -1064,12 +1093,6 @@
     color: #9a3412 !important;
 }
 
-.sim-explanation-section {
-    display: grid;
-    gap: 6px
-}
-
-.sim-explanation-section h5,
 .sim-calculation h5 {
     margin: 0;
     color: var(--text);
@@ -1101,10 +1124,28 @@
 
 .sim-calculation {
     display: grid;
+    grid-template-columns: minmax(0, 0.7fr);
+    width: 90%;
+    max-width: 90%;
+    min-width: 0;
     gap: 5px;
     padding: 10px;
-    border: 1px solid #86efac;
+    border: 1px solid #d3cfd1;
     border-radius: 8px;
+    background: #fff;
+    color: #111827;
+    overflow-wrap: anywhere;
+    box-sizing: border-box
+}
+
+.sim-calculation > * {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere
+}
+
+.sim-calculation.sim-accepted-calc {
+    border-color: #86efac;
     background: var(--success-bg)
 }
 
@@ -1125,7 +1166,9 @@
     margin: 0;
     color: var(--text-muted);
     font-size: 13px;
-    line-height: 1.45
+    line-height: 1.45;
+    display: flex;
+     flex-wrap: wrap;
 }
 
 
@@ -1228,7 +1271,7 @@
     width: 100%;
     min-width: 0;
     padding: 12px;
-    border-color: #d9e3f0;
+
     box-shadow: none
 }
 

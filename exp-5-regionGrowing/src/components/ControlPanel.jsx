@@ -100,7 +100,7 @@ export function ControlPanel({ sim }) {
                 id="sim-speed-slider"
                 className="sim-speed-slider"
                 type="range"
-                min="0.5"
+                min="1"
                 max="100"
                 step="1"
                 value={sim.speed}
