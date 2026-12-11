@@ -15,7 +15,7 @@ import {
 import Tab from "@mui/material/Tab";
 import Button from "../styledbutton";
 import Select from "../styledselect";
-import { useState, useRef, useEffect, useContext } from "react";
+import { useState, useRef, useEffect, useContext, useCallback } from "react";
 
 import voice from "../../assets/images/voice-play.png";
 import voice_pause from "../../assets/images/voice-pause.png";
@@ -350,7 +350,6 @@ export default function SplittingAndMergingPage() {
   const [minimumRegionSize, setMinimumRegionSize] = useState(1);
   const workingResolution = 512;
   const [zoomLevel, setZoomLevel] = useState(100);
-  const hasProcessedCurrentImage = useRef(false);
   const automaticProcessTimer = useRef(null);
   const imageSelectionVersion = useRef(0);
 
@@ -363,7 +362,7 @@ export default function SplittingAndMergingPage() {
     [],
   );
 
-  const notifyE = (msg) => {
+  const notifyE = useCallback((msg) => {
     toast.error(msg, {
       theme: "dark",
       position: "bottom-left", // Set toast position
@@ -373,7 +372,19 @@ export default function SplittingAndMergingPage() {
       pauseOnHover: true, // Pause when hovered
       draggable: true, // Enable dragging
     });
-  };
+  }, []);
+
+  const notifyS = useCallback((msg) => {
+    toast.success(msg, {
+      theme: "dark",
+      position: "bottom-left",
+      autoClose: 3500,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    });
+  }, []);
 
   const handlePrint = () => {
     window.print(); // Triggers the print dialog
@@ -396,18 +407,10 @@ export default function SplittingAndMergingPage() {
     }
   };
 
-  const scheduleAutomaticProcessing = (threshold, minimumSize) => {
-    clearAutomaticProcessTimer();
-    automaticProcessTimer.current = window.setTimeout(() => {
-      automaticProcessTimer.current = null;
-      splitAndMerge(threshold, minimumSize);
-    }, 250);
-  };
-
-  function splitAndMerge(
+  const splitAndMerge = useCallback((
     threshold = varianceThreshold,
     minimumSize = minimumRegionSize,
-  ) {
+  ) => {
     const imageElement = inputImageRef.current;
     if (!imageElement?.naturalWidth || !imageElement?.naturalHeight) {
       notifyE("Please select an image and wait for it to finish loading.");
@@ -520,7 +523,6 @@ export default function SplittingAndMergingPage() {
           elapsed,
         });
         setIsImageProcessed(true);
-        hasProcessedCurrentImage.current = true;
         setIsAnimationPlaying(true);
         window.setTimeout(() => setIsAnimationPlaying(false), 1000);
         notifyS("Process completed.");
@@ -530,7 +532,37 @@ export default function SplittingAndMergingPage() {
         setIsProcessing(false);
       }
     }, 30);
-  }
+  }, [minimumRegionSize, notifyE, notifyS, varianceThreshold]);
+
+  useEffect(() => {
+    if (
+      !isImageProcessed ||
+      !statistics ||
+      (statistics.threshold === varianceThreshold &&
+        statistics.minimumSize === minimumRegionSize)
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      automaticProcessTimer.current = null;
+      splitAndMerge(varianceThreshold, minimumRegionSize);
+    }, 250);
+    automaticProcessTimer.current = timer;
+
+    return () => {
+      window.clearTimeout(timer);
+      if (automaticProcessTimer.current === timer) {
+        automaticProcessTimer.current = null;
+      }
+    };
+  }, [
+    isImageProcessed,
+    minimumRegionSize,
+    splitAndMerge,
+    statistics,
+    varianceThreshold,
+  ]);
 
   //sets variable which defines which tab is active
   const tabValue = 1;
@@ -557,7 +589,6 @@ export default function SplittingAndMergingPage() {
 
     imageSelectionVersion.current++;
     clearAutomaticProcessTimer();
-    hasProcessedCurrentImage.current = false;
     setIsImageProcessed(false);
     setStatistics(null);
     if (isTutorOpen && tutorStep >= 9) {
@@ -575,7 +606,6 @@ export default function SplittingAndMergingPage() {
   const handleImageClick = (index) => {
     imageSelectionVersion.current++;
     clearAutomaticProcessTimer();
-    hasProcessedCurrentImage.current = false;
     setSelectedImage(index);
     setUploadedImageName("");
     setIsImageProcessed(false);
@@ -1111,14 +1141,7 @@ export default function SplittingAndMergingPage() {
                           valueLabelDisplay="auto"
                           disabled={isProcessing}
                           onChange={(_, value) => {
-                            const nextThreshold = Number(value);
-                            setVarianceThreshold(nextThreshold);
-                            if (hasProcessedCurrentImage.current) {
-                              scheduleAutomaticProcessing(
-                                nextThreshold,
-                                minimumRegionSize,
-                              );
-                            }
+                            setVarianceThreshold(Number(value));
                           }}
                         />
                       </div>
@@ -1141,14 +1164,7 @@ export default function SplittingAndMergingPage() {
                           valueLabelDisplay="auto"
                           disabled={isProcessing}
                           onChange={(_, value) => {
-                            const nextMinimumSize = Number(value);
-                            setMinimumRegionSize(nextMinimumSize);
-                            if (hasProcessedCurrentImage.current) {
-                              scheduleAutomaticProcessing(
-                                varianceThreshold,
-                                nextMinimumSize,
-                              );
-                            }
+                            setMinimumRegionSize(Number(value));
                           }}
                         />
                       </div>
@@ -1223,21 +1239,22 @@ export default function SplittingAndMergingPage() {
                     >
                       <Box
                         sx={{
-                          p: 1,
+                          px: 1.5,
+                          py: 1,
                           borderBottom: 1,
                           borderColor: "divider",
                           backgroundColor: " #EAF2F9",
                           color: "#1D2A6D",
                           display: "flex",
-                          height: "10px",
-                          flexDirection: "column",
                           alignItems: "center",
                           justifyContent: "center",
+                          minHeight: "44px",
+                          boxSizing: "border-box",
                           borderTopLeftRadius: 8,
                           borderTopRightRadius: 8,
                         }}
                       >
-                        <h4 style={{ margin: "15px 0px" }}>Input Image</h4>
+                        <h4 style={{ margin: 0, lineHeight: 1.3 }}>Input Image</h4>
                       </Box>
                       <Box
                         className="region-result-viewport"
@@ -1310,21 +1327,22 @@ export default function SplittingAndMergingPage() {
                     >
                       <Box
                         sx={{
-                          p: 1,
+                          px: 1.5,
+                          py: 1,
                           borderBottom: 1,
                           borderColor: "divider",
                           backgroundColor: " #EAF2F9",
                           color: "#1D2A6D",
                           display: "flex",
-                          height: "10px",
-                          flexDirection: "column",
                           alignItems: "center",
                           justifyContent: "center",
+                          minHeight: "44px",
+                          boxSizing: "border-box",
                           borderTopLeftRadius: 8,
                           borderTopRightRadius: 8,
                         }}
                       >
-                        <h4 style={{ margin: "5px 0px" }}>Segmented Output</h4>
+                        <h4 style={{ margin: 0, lineHeight: 1.3 }}>Segmented Output</h4>
                       </Box>
                       <Box
                         className="region-result-viewport"
@@ -1395,28 +1413,38 @@ export default function SplittingAndMergingPage() {
                         borderRadius: 2,
                         backgroundColor: "#ffffff",
                         boxShadow:
-                          "0 4px 8px rgba(0,0,0,0.15), 0 8px 16px rgba(0,0,0,0.10), 0 16px 24px rgba(0,0,0,0.05)",
+                          isAnimationPlaying
+                            ? `0 0 0 3px rgba(28, 42, 109, 0.25),
+           0 8px 24px rgba(28, 42, 109, 0.35)`
+                            : `0 4px 8px rgba(0,0,0,0.15),
+           0 8px 16px rgba(0,0,0,0.10),
+           0 16px 24px rgba(0,0,0,0.05)`,
+                        transform: isAnimationPlaying ? "scale(1.02)" : "scale(1)",
                         transition: "all 0.4s ease-in-out",
+                        animation: isAnimationPlaying
+                          ? "highlightPulse 1.2s ease-in-out 2"
+                          : "none",
                         "&:hover": { transform: "translateY(-4px)" },
                       }}
                     >
                       <Box
                         sx={{
-                          p: 1,
+                          px: 1.5,
+                          py: 1,
                           borderBottom: 1,
                           borderColor: "divider",
                           backgroundColor: "#EAF2F9",
                           color: "#1D2A6D",
                           display: "flex",
-                          height: "10px",
-                          flexDirection: "column",
                           alignItems: "center",
                           justifyContent: "center",
+                          minHeight: "44px",
+                          boxSizing: "border-box",
                           borderTopLeftRadius: 8,
                           borderTopRightRadius: 8,
                         }}
                       >
-                        <h4 style={{ margin: "5px 0px" }}>
+                        <h4 style={{ margin: 0, lineHeight: 1.3 }}>
                           Segmentation Overlay
                         </h4>
                       </Box>
@@ -1607,7 +1635,11 @@ export default function SplittingAndMergingPage() {
                   </Button>
                 </div>
                 {/* ToastContainer must be placed somewhere in the component tree */}
-                <ToastContainer />
+                <ToastContainer
+                  position="bottom-left"
+                  autoClose={3500}
+                  style={{ zIndex: 1500 }}
+                />
 
                 {/* tutor modal */}
                 <Tutor />

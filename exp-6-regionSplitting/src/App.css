@@ -55,12 +55,19 @@ h4 {
     height: auto;
 }
 
+.region-splitting-page .flex-item-right {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
 .region-image-zoom {
     display: flex;
     align-items: center;
     gap: 12px;
     width: min(100%, 520px);
-    margin: 4px auto 8px;
+    margin: 0 auto;
     margin-right: 10px;
     padding: 0 8px;
 }
@@ -122,7 +129,7 @@ h4 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: stretch;
     gap: 16px;
-    margin-top: 16px;
+    margin-top: 0;
 }
 
 .region-splitting-page #sampling_area>.region-result-card {
@@ -138,7 +145,7 @@ h4 {
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 16px;
+    margin-top: 0;
 }
 
 .region-splitting-actions > button {
@@ -466,7 +473,6 @@ h4 {
 .flex-item-right {
     padding: 10px;
     flex: 70%;
-    gap: 100px !important;
 }
 
 #left_bar {
