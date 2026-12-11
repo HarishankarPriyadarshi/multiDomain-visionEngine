@@ -1078,31 +1078,7 @@ export default function SplittingAndMergingPage() {
           id: "explanation-dialog",
         }}
       >
-        {/* <DialogTitle id="instructions-dialog-title">
-                    <div style={{ width: "50%" }}>
-                      {" "}
-                      Splitting & Merging Concept
-                    </div>
-                    <div
-                      style={{
-                        width: "50%",
-                        justifyContent: "flex-end",
-                        display: "flex",
-                      }}
-                    >
-                      <Button
-                        onClick={handleClose3Modal}
-                        color="primary"
-                        style={{
-                          backgroundColor: "beige",
-                          width: "fit-content",
-                          height: "fit-content",
-                        }}
-                      >
-                        Close
-                      </Button>
-                    </div>
-                  </DialogTitle> */}
+
 
         <DialogContent sx={{ padding: "0px", overflow: "clip" }}>
           {openSplitModal && (
