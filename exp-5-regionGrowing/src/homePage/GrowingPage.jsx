@@ -138,17 +138,20 @@ export default function GrowingPage() {
   const sourceCanvasRef = useRef(null);
   const overlayCanvasRef = useRef(null);
   const finalCanvasRef = useRef(null);
+  const processImageRef = useRef(null);
+  const hasProcessedImageRef = useRef(false);
   const [imageDimensions, setImageDimensions] = useState(null);
 
   const notifyE = (msg) => {
     toast.error(msg, {
       theme: "dark",
-      position: "bottom-center",
+      position: "top-right",
       autoClose: 3000,
     });
   };
 
   const clearSegmentation = () => {
+    hasProcessedImageRef.current = false;
     setSegmentation(null);
     setIsImageProcessed(false);
     setIsAnimationPlaying(false);
@@ -238,10 +241,12 @@ export default function GrowingPage() {
     clearSegmentation();
   };
 
-  const processImage = () => {
+  const processImage = ({ silent = false } = {}) => {
     if (!seed || !imageDimensions || !sourceCanvasRef.current) {
       setSeedPromptError(true);
-      notifyE("Select a seed pixel in the input image before processing.");
+      if (!silent) {
+        notifyE("Select a seed pixel in the input image before processing.");
+      }
       return;
     }
 
@@ -305,15 +310,26 @@ export default function GrowingPage() {
     }
 
     setSegmentation({ width, height, mask });
+    hasProcessedImageRef.current = true;
     setIsImageProcessed(true);
-    setIsAnimationPlaying(true);
-    window.clearTimeout(animationTimeoutRef.current);
-    animationTimeoutRef.current = window.setTimeout(
-      () => setIsAnimationPlaying(false),
-      3000,
-    );
-    notifyS("Process Completed !!");
+    if (!silent) {
+      setIsAnimationPlaying(true);
+      window.clearTimeout(animationTimeoutRef.current);
+      animationTimeoutRef.current = window.setTimeout(
+        () => setIsAnimationPlaying(false),
+        3000,
+      );
+      notifyS("Process Completed !!");
+    }
   };
+
+  processImageRef.current = processImage;
+
+  useEffect(() => {
+    if (hasProcessedImageRef.current) {
+      processImageRef.current?.({ silent: true });
+    }
+  }, [connectivity, threshold]);
 
   //sets variable which defines which tab is active
   const [tabValue, setTabValue] = useState(0);
@@ -356,9 +372,9 @@ export default function GrowingPage() {
     for (let index = 0; index < mask.length; index += 1) {
       const offset = index * 4;
       if (mask[index]) {
-        overlayPixels.data[offset] = 37;
-        overlayPixels.data[offset + 1] = 99;
-        overlayPixels.data[offset + 2] = 235;
+        overlayPixels.data[offset] = 255;
+        overlayPixels.data[offset + 1] = 0;
+        overlayPixels.data[offset + 2] = 0;
         overlayPixels.data[offset + 3] = 110;
         finalPixels.data[offset] = 255;
         finalPixels.data[offset + 1] = 255;
@@ -657,7 +673,6 @@ export default function GrowingPage() {
                           aria-label="Intensity threshold"
                           onChange={(e) => {
                             setThreshold(Number(e.target.value));
-                            clearSegmentation();
                           }}
                         />
                         <h4
@@ -674,14 +689,13 @@ export default function GrowingPage() {
                           aria-label="Pixel connectivity"
                           onChange={(e) => {
                             setConnectivity(Number(e.target.value));
-                            clearSegmentation();
                           }}
                         >
                           <option value={4}>4-Connectivity</option>
                           <option value={8}>8-Connectivity</option>
                         </select>
                         <p className="rg-fixed-seed-note">
-                          Accept a candidate when |I(p) − I(seed)| ≤ T.
+                          Accept a candidate when <b>|I(p) − I(seed)| ≤ T</b>.
                         </p>
                       </div>
                     </Box>
@@ -954,7 +968,7 @@ export default function GrowingPage() {
                   <Button
                     ref={myProcess1Button}
                     className="tool_btn rg-process-button"
-                    onClick={processImage}
+                    onClick={() => processImage()}
                     variant="outlined"
                     sx={{ borderColor: "#1D2A6D", color: "#1D2A6D" }}
                   >
