@@ -88,6 +88,8 @@ export default function WatershedPage() {
   const [isAnimationPlaying, setIsAnimationPlaying] = useState(false);
   const [processingSteps, setProcessingSteps] = useState([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const hasProcessedImageRef = useRef(false);
+  const watershedSegmentationRef = useRef(null);
 
   useEffect(
     () => () => uploadedImageUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)),
@@ -202,7 +204,7 @@ export default function WatershedPage() {
     return canvas.toDataURL("image/png");
   };
 
-  function watershedSegmentation() {
+  function watershedSegmentation(preserveCurrentStep = false) {
     const imageElement = document.getElementById("inputImage");
     if (!imageElement || !window.cv) return;
     const mats = [];
@@ -292,9 +294,11 @@ export default function WatershedPage() {
       }
       capture(9, watershedImage);
       setProcessingSteps(steps);
-      // The original image is already displayed in the Input Image box.
-      // Begin output navigation at grayscale conversion (Step 2 of 10).
-      setCurrentStepIndex(1);
+      setCurrentStepIndex(
+        preserveCurrentStep
+          ? Math.min(currentStepIndex, steps.length - 1)
+          : 1,
+      );
     } catch (error) {
       console.error(`Watershed segmentation failed during ${activeStage}`, error);
       return;
@@ -302,9 +306,12 @@ export default function WatershedPage() {
       mats.forEach((mat) => mat.delete());
     }
 
-    shouldStartOutputTutorRef.current = !isTutorOpen && !isImageProcessed;
+    hasProcessedImageRef.current = true;
+    if (!preserveCurrentStep) {
+      shouldStartOutputTutorRef.current = !isTutorOpen && !isImageProcessed;
+    }
     setIsImageProcessed(true);
-    if (!isTutorOpen && isImageProcessed) {
+    if (!preserveCurrentStep && !isTutorOpen && isImageProcessed) {
       setShowWelcome(false);
       setTutorStep(8);
       setIsTutorOpen(true);
@@ -313,8 +320,16 @@ export default function WatershedPage() {
     setTimeout(() => {
       setIsAnimationPlaying(false);
     }, 1000);
-    notifyS("Process Completed !!");
+    // notifyS("Process Completed !!");
   }
+
+  watershedSegmentationRef.current = watershedSegmentation;
+
+  useEffect(() => {
+    if (hasProcessedImageRef.current) {
+      watershedSegmentationRef.current?.(true);
+    }
+  }, [threshold, kernelSize]);
 
   //sets variable which defines which tab is active
   const [tabValue, setTabValue] = useState(2);
@@ -330,6 +345,7 @@ export default function WatershedPage() {
   const [imageName, setImageName] = useState("");
 
   const handleImageChange = (event) => {
+    hasProcessedImageRef.current = false;
     setIsImageProcessed(false);
     setProcessingSteps([]);
     setCurrentStepIndex(0);
@@ -361,6 +377,7 @@ export default function WatershedPage() {
   };
 
   const handleImageClick = (index) => {
+    hasProcessedImageRef.current = false;
     setIsImageProcessed(false);
     setProcessingSteps([]);
     setCurrentStepIndex(0);
@@ -620,7 +637,7 @@ export default function WatershedPage() {
         "Step 1: Select an image from the available options or upload one using the Upload File button.",
         "Step 2: Set the Threshold.",
         "Step 3: Select the Kernel Shape.",
-        "Step 4: Click the Process button to generate the Watershed processing stages.",
+        "Step 4: Click the Process button to generate the Watershed processing stages. After processing, changing the Threshold or Kernel Shape updates the stages automatically.",
         "Step 5: Use the Next and Previous buttons in the Output Image box to review each stage of the Watershed processing until you get the final segmented result.",
         "Step 6: Click the Print button to print the result.",
         "Note: Click the Concept button to get a detailed explanation.",
@@ -1281,7 +1298,7 @@ export default function WatershedPage() {
                     id="process-button"
                     ref={myProcess3Button}
                     class="tool_btn"
-                    onClick={watershedSegmentation}
+                    onClick={() => watershedSegmentation()}
                     variant="outlined"
                     sx={{ borderColor: "#1D2A6D", color: "#1D2A6D" }}
                   >
