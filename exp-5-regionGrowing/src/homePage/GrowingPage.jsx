@@ -109,8 +109,9 @@ export default function GrowingPage() {
     0: [
       "Select an image from the available options or upload one using the Upload File button.",
       "Select a seed pixel in the input image.",
-      "Set the intensity threshold .",
-      "Set the intensity connectivity.",
+      "Select a homogeneity criterion (Absolute intensity difference, Region Mean, or Std Deviation).",
+      "Set the threshold value using the slider.",
+      "Set the pixel connectivity (4-Connectivity or 8-Connectivity).",
       "Click the Process button to continue.",
       "Click the Print button to print the result.",
       "Note: Click the Concept button to get a detailed explanation.",
@@ -132,7 +133,7 @@ export default function GrowingPage() {
         notes.push(noteHtml);
       } else {
         const stepHtml = step.replace(
-          /(Upload File|threshold| seed pixel|connectivity|Process|Print|Kernel Shape|Lower|Upper|Threshold|Standard Deviation Threshold|Size Threshold)/g,
+          /(Upload File|threshold|homogeneity criterion| seed pixel|connectivity|Process|Print|Kernel Shape|Lower|Upper|Threshold|Standard Deviation Threshold|Size Threshold)/g,
           "<b>$1</b>",
         );
         normalSteps.push(stepHtml);
@@ -726,9 +727,15 @@ export default function GrowingPage() {
                             setThreshold(nextCriterion === "stdDev" ? 15 : 25);
                           }}
                         >
-                          <option value="seed">Absolute Intensity Difference (|I(p) − I(seed)| ≤ T)</option>
-                          <option value="mean">Region Mean (|I(p) − μ| ≤ T)</option>
-                          <option value="stdDev">Std Deviation (σ_new ≤ T)</option>
+                          <option value="seed">
+                            Absolute Intensity Difference (|I(p) − I(seed)| ≤ T)
+                          </option>
+                          <option value="mean">
+                            Region Mean (|I(p) − μ| ≤ T)
+                          </option>
+                          <option value="stdDev">
+                            Std Deviation (σ_new ≤ T)
+                          </option>
                         </select>
                         <h4
                           style={{
@@ -773,14 +780,13 @@ export default function GrowingPage() {
                           <option value={4}>4-Connectivity</option>
                           <option value={8}>8-Connectivity</option>
                         </select>
-
                       </div>
                     </Box>
                   </Box>
                 </div>
               </div>
               <div className="flex-item-right rg-results-column">
-                <div  className="content rg-intro">
+                <div className="content rg-intro">
                   <h2 style={{ margin: "5px 0px" }}>Region Growing</h2>
                   <h4 style={{ margin: "5px 0px", color: "#444444" }}>
                     In this experiment we are going to check how region growing
@@ -933,7 +939,16 @@ export default function GrowingPage() {
                           <div className="process-message-container">
                             <div className="placeholder-content">
                               <div className="file-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="30" height="30" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  width="30"
+                                  height="30"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  fill="none"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                >
                                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                   <polyline points="14 2 14 8 20 8" />
                                   <line x1="16" y1="13" x2="8" y2="13" />
@@ -1025,8 +1040,8 @@ export default function GrowingPage() {
                                 </svg>
                               </div>
                               <p>
-                                Process the image to view the region-growing segmented
-                                result.
+                                Process the image to view the region-growing
+                                segmented result.
                               </p>
                             </div>
                           </div>

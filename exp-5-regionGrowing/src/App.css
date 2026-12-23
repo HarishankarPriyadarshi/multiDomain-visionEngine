@@ -1257,6 +1257,7 @@ background: #6c381200 !important;
 }
 
 .rg-instructions-content {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   padding-top: 10px !important;
   color: #333;
 }

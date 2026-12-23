@@ -109,44 +109,48 @@ export const RegionGrowing = ({ onClose }) => {
               </div>
               <ol className="sim-instructions-list">
                 <li>
-                  <strong>Generate Image:</strong> Select the grid size and
-                  click Generate New Image.
+                  <strong>Generate Image:</strong> Select the grid size (8 × 8
+                  or 16 × 16) and click Generate New Image.
                 </li>
-                <li>
-                  <strong>Select Seed:</strong> Click any pixel to select it as
-                  the seed pixel.
-                </li>
+
                 <li>
                   <strong>Set Connectivity:</strong> Select 4-connectivity or
                   8-connectivity.
                 </li>
                 <li>
-                  <strong>Set Threshold:</strong> Adjust the threshold to
-                  control pixel similarity with the seed.
+                  <strong>Set Threshold (T):</strong> Adjust the threshold
+                  slider (0–100) for the <b>Absolute Intensity Difference</b>{" "}
+                  criterion (<b>|I(p) − I(seed)| ≤ T</b>).
                 </li>
                 <li>
-                  <strong>Run Simulation:</strong> Click Next for step-by-step
-                  execution or Play for automatic execution.
+                  <strong>Select Seed:</strong> Click any pixel in the grayscale
+                  image grid to set the starting seed pixel.
                 </li>
                 <li>
-                  <strong>Control Speed:</strong> Use the Speed slider and click
-                  Pause when needed.
+                  <strong>Run Simulation:</strong> Click <b>Next</b> for
+                  step-by-step execution or <b>Play</b> for automatic execution.
                 </li>
                 <li>
-                  <strong>Previous Step:</strong> Click Previous to view the
-                  previous simulation step.
+                  <strong>Control Speed &amp; Navigation:</strong> Adjust the{" "}
+                  <b>Set Speed</b> slider, click <b>❚❚ Pause</b> to stop
+                  automatic playback, or click <b>Previous</b> to inspect an
+                  earlier step.
                 </li>
+
                 <li>
-                  <strong>Observe the Process:</strong> Monitor the pixel grid,
-                  queue, decisions, and explanation as the region grows.
+                  <strong>Observe the Process:</strong> Watch the grayscale
+                  grid, pixel intensity matrix, BFS processing queue, and step
+                  explanation as the region grows.
                 </li>
                 <li>
                   <strong>Reset:</strong> Click Reset to restart the simulation.
                 </li>
+                <li>
+                  <strong>Download:</strong> Click <b>Download</b> button to generate the simulation report.
+                </li>
               </ol>
 
               <footer className="sim-instructions-dialog-footer">
-
                 <button
                   className="sim-instructions-close"
                   type="button"
