@@ -38,6 +38,33 @@ function TabPanel(props) {
   );
 }
 
+function isFixedSeedMatch(candidateIntensity, seedIntensity, threshold) {
+  return Math.abs(candidateIntensity - seedIntensity) <= threshold;
+}
+
+function isRegionMeanMatch(
+  candidateIntensity,
+  regionSum,
+  regionCount,
+  threshold,
+) {
+  const mean = regionSum / regionCount;
+  return Math.abs(candidateIntensity - mean) <= threshold;
+}
+
+function isStdDevMatch(
+  candidateIntensity,
+  regionSum,
+  regionSumSq,
+  regionCount,
+  threshold,
+) {
+  const nextVariance =
+    (regionSumSq + candidateIntensity ** 2) / (regionCount + 1) -
+    ((regionSum + candidateIntensity) / (regionCount + 1)) ** 2;
+  return Math.sqrt(Math.max(0, nextVariance)) <= threshold;
+}
+
 export default function GrowingPage() {
   const myProcess1Button = useRef(null);
   const animationTimeoutRef = useRef(null);
@@ -131,6 +158,7 @@ export default function GrowingPage() {
   const [seed, setSeed] = useState(null);
   const [seedPromptError, setSeedPromptError] = useState(false);
   const [hoveredPixel, setHoveredPixel] = useState(null);
+  const [criterion, setCriterion] = useState("seed");
   const [threshold, setThreshold] = useState(25);
   const [connectivity, setConnectivity] = useState(4);
   const [segmentation, setSegmentation] = useState(null);
@@ -261,6 +289,9 @@ export default function GrowingPage() {
       );
     const seedIndex = seed.y * width + seed.x;
     const seedIntensity = intensity(seedIndex);
+    let regionSum = seedIntensity;
+    let regionSumSq = seedIntensity ** 2;
+    let regionCount = 1;
     const visited = new Uint8Array(width * height);
     const mask = new Uint8Array(width * height);
     const queue = [seedIndex];
@@ -302,9 +333,30 @@ export default function GrowingPage() {
         const next = nextRow * width + nextColumn;
         if (visited[next]) return;
         visited[next] = 1;
-        if (Math.abs(intensity(next) - seedIntensity) <= threshold) {
+        const candidateIntensity = intensity(next);
+        const matchesCriterion =
+          criterion === "seed"
+            ? isFixedSeedMatch(candidateIntensity, seedIntensity, threshold)
+            : criterion === "mean"
+              ? isRegionMeanMatch(
+                  candidateIntensity,
+                  regionSum,
+                  regionCount,
+                  threshold,
+                )
+              : isStdDevMatch(
+                  candidateIntensity,
+                  regionSum,
+                  regionSumSq,
+                  regionCount,
+                  threshold,
+                );
+        if (matchesCriterion) {
           mask[next] = 1;
           queue.push(next);
+          regionSum += candidateIntensity;
+          regionSumSq += candidateIntensity ** 2;
+          regionCount += 1;
         }
       });
     }
@@ -329,7 +381,7 @@ export default function GrowingPage() {
     if (hasProcessedImageRef.current) {
       processImageRef.current?.({ silent: true });
     }
-  }, [connectivity, threshold]);
+  }, [connectivity, criterion, threshold]);
 
   //sets variable which defines which tab is active
   const [tabValue, setTabValue] = useState(0);
@@ -663,12 +715,39 @@ export default function GrowingPage() {
                             color: "#444444",
                           }}
                         >
-                          Intensity Threshold: {threshold}
+                          Homogeneity Criterion:
+                        </h4>
+                        <select
+                          value={criterion}
+                          aria-label="Homogeneity criterion"
+                          onChange={(e) => {
+                            const nextCriterion = e.target.value;
+                            setCriterion(nextCriterion);
+                            setThreshold(nextCriterion === "stdDev" ? 15 : 25);
+                          }}
+                        >
+                          <option value="seed">Absolute Intensity Difference (|I(p) − I(seed)| ≤ T)</option>
+                          <option value="mean">Region Mean (|I(p) − μ| ≤ T)</option>
+                          <option value="stdDev">Std Deviation (σ_new ≤ T)</option>
+                        </select>
+                        <h4
+                          style={{
+                            margin: "5px 0px",
+                            textAlign: "left",
+                            color: "#444444",
+                          }}
+                        >
+                          {criterion === "seed"
+                            ? "Fixed Seed"
+                            : criterion === "mean"
+                              ? "Region Mean"
+                              : "Std Deviation"}{" "}
+                          Threshold: {threshold}
                         </h4>
                         <input
                           type="range"
                           min="0"
-                          max="255"
+                          max={criterion === "stdDev" ? 80 : 255}
                           value={threshold}
                           aria-label="Intensity threshold"
                           onChange={(e) => {
@@ -694,9 +773,7 @@ export default function GrowingPage() {
                           <option value={4}>4-Connectivity</option>
                           <option value={8}>8-Connectivity</option>
                         </select>
-                        <p className="rg-fixed-seed-note">
-                          Accept a candidate when <b>|I(p) − I(seed)| ≤ T</b>.
-                        </p>
+
                       </div>
                     </Box>
                   </Box>

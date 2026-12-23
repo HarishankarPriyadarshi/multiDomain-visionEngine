@@ -9,7 +9,9 @@ export function ControlPanel({ sim }) {
         </div>
         <div className="sim-subbox-body">
           <section className="sim-control-section">
-            <label className="sim-section-label" htmlFor="sim-grid-size">Grid Size</label>
+            <label className="sim-section-label" htmlFor="sim-grid-size">
+              Grid Size
+            </label>
             <select
               id="sim-grid-size"
               className="sim-grid-size-select"
@@ -20,8 +22,11 @@ export function ControlPanel({ sim }) {
               <option value={16}>16 × 16</option>
             </select>
 
-            <button className="sim-wide-button sim-button-primary" onClick={sim.generate}>
-              Generate  Image
+            <button
+              className="sim-wide-button sim-button-primary"
+              onClick={sim.generate}
+            >
+              Generate Image
             </button>
           </section>
         </div>
@@ -33,8 +38,9 @@ export function ControlPanel({ sim }) {
         </div>
         <div className="sim-subbox-body">
           <section className="sim-control-section">
-
-            <label className="sim-section-label" htmlFor="sim-connectivity">Connectivity</label>
+            <label className="sim-section-label" htmlFor="sim-connectivity">
+              Connectivity
+            </label>
             <select
               id="sim-connectivity"
               className="sim-connectivity-select"
@@ -46,7 +52,12 @@ export function ControlPanel({ sim }) {
             </select>
 
             <div className="sim-range-heading sim-control-heading">
-              <label className="sim-section-label" htmlFor="sim-threshold-slider">Threshold</label>
+              <label
+                className="sim-section-label"
+                htmlFor="sim-threshold-slider"
+              >
+                Threshold
+              </label>
               <span className="sim-range-value">{sim.threshold}</span>
             </div>
             <input
@@ -62,7 +73,7 @@ export function ControlPanel({ sim }) {
               <span>0</span>
               <span>100</span>
             </div>
-                        <p className="sim-section-label">Select Seed</p>
+            <p className="sim-section-label">Select Seed</p>
             <div
               className={`sim-seed-status ${hasSeed ? "sim-seed-status--success" : "sim-seed-status--warning"}`}
               aria-live="polite"
@@ -71,16 +82,36 @@ export function ControlPanel({ sim }) {
               {hasSeed ? (
                 <>
                   <span className="sim-seed-status__icon">✓</span>
-                  <span><strong>Seed Selected</strong><small>Row {sim.seed.row + 1} · Column {sim.seed.col + 1} · Intensity {sim.seed.intensity}</small></span>
+                  <span>
+                    <strong>Seed Selected</strong>
+                    <small>
+                      Row {sim.seed.row + 1} · Column {sim.seed.col + 1} ·
+                      Intensity {sim.seed.intensity}
+                    </small>
+                  </span>
                 </>
               ) : (
                 <>
                   <span className="sim-seed-status__icon">✖</span>
-                  <span><strong>No seed selected</strong><small>Click a pixel in the grayscale image to select the seed.</small></span>
+                  <span>
+                    <strong>No seed selected</strong>
+                    <small>
+                      Click a pixel in the grayscale image to select the seed.
+                    </small>
+                  </span>
                 </>
               )}
             </div>
-
+            <div className="sim-range-heading sim-control-heading">
+              <p className="sim-section-label">
+                Homogeneity Criterion:
+              </p>
+            </div>
+            <p className="sim-section-heading-p">
+              Absolute Intensity Difference
+              <br />
+              <strong>|I(p) − I(seed)| ≤ T</strong>
+            </p>
           </section>
         </div>
       </div>
@@ -93,8 +124,12 @@ export function ControlPanel({ sim }) {
           <section className="sim-control-section sim-simulation-buttons">
             <div className="sim-speed-row">
               <div className="sim-speed-heading-row sim-control-heading">
-                <label className="sim-section-label" htmlFor="sim-speed-slider">Set Speed</label>
-                <span className="sim-range-value">{Number(sim.speed).toString()}×</span>
+                <label className="sim-section-label" htmlFor="sim-speed-slider">
+                  Set Speed
+                </label>
+                <span className="sim-range-value">
+                  {Number(sim.speed).toString()}×
+                </span>
               </div>
               <input
                 id="sim-speed-slider"
@@ -120,7 +155,7 @@ export function ControlPanel({ sim }) {
               >
                 ← Previous
               </button>
-                            <button
+              <button
                 className="sim-button-primary"
                 onClick={sim.step}
                 disabled={!hasSeed || sim.process.phase === "COMPLETE"}
