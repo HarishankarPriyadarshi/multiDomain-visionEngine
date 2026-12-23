@@ -87,6 +87,19 @@ function getVariance(count, sum, squaredSum) {
   return Math.max(0, squaredSum / count - (sum / count) ** 2);
 }
 
+function getMaximumDeviation(gray, width, region, mean) {
+  let maximumDeviation = 0;
+  for (let y = region.y; y < region.y + region.height; y++) {
+    for (let x = region.x; x < region.x + region.width; x++) {
+      maximumDeviation = Math.max(
+        maximumDeviation,
+        Math.abs(gray[y * width + x] - mean),
+      );
+    }
+  }
+  return maximumDeviation;
+}
+
 function buildRegionIntegrals(gray, width, height) {
   const stride = width + 1;
   const sums = new Float64Array(stride * (height + 1));
@@ -108,7 +121,15 @@ function buildRegionIntegrals(gray, width, height) {
   return { stride, sums, squaredSums };
 }
 
-function splitRegions(integrals, width, height, threshold, minimumSize) {
+function splitRegions(
+  integrals,
+  gray,
+  width,
+  height,
+  threshold,
+  minimumSize,
+  criterion,
+) {
   const leaves = [];
   const stack = [{ x: 0, y: 0, width, height }];
 
@@ -124,11 +145,18 @@ function splitRegions(integrals, width, height, threshold, minimumSize) {
     const halfWidth = region.width >> 1;
     const halfHeight = region.height >> 1;
     const canSplit = halfWidth >= minimumSize && halfHeight >= minimumSize;
+    const shouldSplit =
+      criterion === "stdDev"
+        ? getVariance(stats.count, stats.sum, stats.squaredSum) >
+          threshold * threshold
+        : getMaximumDeviation(
+            gray,
+            width,
+            region,
+            stats.sum / stats.count,
+          ) > threshold;
 
-    if (
-      canSplit &&
-      getVariance(stats.count, stats.sum, stats.squaredSum) > threshold
-    ) {
+    if (canSplit && shouldSplit) {
       const rightWidth = region.width - halfWidth;
       const bottomHeight = region.height - halfHeight;
       stack.push(
@@ -183,9 +211,24 @@ function getAdjacentRegionPairs(labels, width, height, regionCount) {
   ]);
 }
 
-function splitAndMergeRegions(gray, width, height, threshold, minimumSize) {
+function splitAndMergeRegions(
+  gray,
+  width,
+  height,
+  threshold,
+  minimumSize,
+  criterion,
+) {
   const integrals = buildRegionIntegrals(gray, width, height);
-  const leaves = splitRegions(integrals, width, height, threshold, minimumSize);
+  const leaves = splitRegions(
+    integrals,
+    gray,
+    width,
+    height,
+    threshold,
+    minimumSize,
+    criterion,
+  );
   const initialRegions = leaves.length;
   const labels = new Int32Array(width * height);
 
@@ -232,14 +275,18 @@ function splitAndMergeRegions(gray, width, height, threshold, minimumSize) {
       const key = low * initialRegions + high;
       if (seen.has(key)) continue;
       seen.add(key);
+      const mergeDifference =
+        criterion === "stdDev"
+          ? getVariance(
+              counts[a] + counts[b],
+              sums[a] + sums[b],
+              squaredSums[a] + squaredSums[b],
+            )
+          : Math.abs(sums[a] / counts[a] - sums[b] / counts[b]);
       candidates.push([
         a,
         b,
-        getVariance(
-          counts[a] + counts[b],
-          sums[a] + sums[b],
-          squaredSums[a] + squaredSums[b],
-        ),
+        mergeDifference,
       ]);
     }
 
@@ -255,7 +302,11 @@ function splitAndMergeRegions(gray, width, height, threshold, minimumSize) {
       const count = counts[a] + counts[b];
       const sum = sums[a] + sums[b];
       const squaredSum = squaredSums[a] + squaredSums[b];
-      if (getVariance(count, sum, squaredSum) <= threshold) {
+      const shouldMerge =
+        criterion === "stdDev"
+          ? getVariance(count, sum, squaredSum) <= threshold * threshold
+          : Math.abs(sums[a] / counts[a] - sums[b] / counts[b]) <= threshold;
+      if (shouldMerge) {
         parents[b] = a;
         counts[a] = count;
         sums[a] = sum;
@@ -280,7 +331,20 @@ function splitAndMergeRegions(gray, width, height, threshold, minimumSize) {
     finalLabels[index] = remap[findRoot(labels[index])];
   }
 
-  return { labels: finalLabels, initialRegions, merges, finalRegions };
+  return {
+    labels: finalLabels,
+    leaves: leaves.map(({ x, y, width: leafWidth, height: leafHeight, count, sum }) => ({
+      x,
+      y,
+      width: leafWidth,
+      height: leafHeight,
+      count,
+      sum,
+    })),
+    initialRegions,
+    merges,
+    finalRegions,
+  };
 }
 
 function getRegionColors(labels, width, height, regionCount) {
@@ -344,7 +408,8 @@ export default function SplittingAndMergingPage() {
     useState(false);
   const [isImageProcessed, setIsImageProcessed] = useState(false);
   const [isAnimationPlaying, setIsAnimationPlaying] = useState(false);
-  const [varianceThreshold, setVarianceThreshold] = useState(200);
+  const [criterion, setCriterion] = useState("stdDev");
+  const [threshold, setThreshold] = useState(15);
   const [statistics, setStatistics] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [minimumRegionSize, setMinimumRegionSize] = useState(1);
@@ -407,10 +472,7 @@ export default function SplittingAndMergingPage() {
     }
   };
 
-  const splitAndMerge = useCallback((
-    threshold = varianceThreshold,
-    minimumSize = minimumRegionSize,
-  ) => {
+  const splitAndMerge = useCallback(({ notifyOnSuccess = true } = {}) => {
     const imageElement = inputImageRef.current;
     if (!imageElement?.naturalWidth || !imageElement?.naturalHeight) {
       notifyE("Please select an image and wait for it to finish loading.");
@@ -468,7 +530,8 @@ export default function SplittingAndMergingPage() {
           width,
           height,
           threshold,
-          minimumSize,
+          minimumRegionSize,
+          criterion,
         );
         const elapsed = Math.round(performance.now() - startedAt);
         const colorIndices = getRegionColors(
@@ -499,25 +562,36 @@ export default function SplittingAndMergingPage() {
           segmentedPixels.data[offset + 1] = color[1];
           segmentedPixels.data[offset + 2] = color[2];
           segmentedPixels.data[offset + 3] = 255;
-
-          const x = index % width;
-          const y = Math.floor(index / width);
-          const label = result.labels[index];
-          const isBoundary =
-            (x + 1 < width && result.labels[index + 1] !== label) ||
-            (y + 1 < height && result.labels[index + width] !== label);
-          overlayPixels.data[offset] = isBoundary ? 255 : gray[index];
-          overlayPixels.data[offset + 1] = isBoundary ? 40 : gray[index];
-          overlayPixels.data[offset + 2] = isBoundary ? 40 : gray[index];
+          overlayPixels.data[offset] = gray[index];
+          overlayPixels.data[offset + 1] = gray[index];
+          overlayPixels.data[offset + 2] = gray[index];
           overlayPixels.data[offset + 3] = 255;
         }
+        result.leaves.forEach((leaf) => {
+          const right = leaf.x + leaf.width - 1;
+          const bottom = leaf.y + leaf.height - 1;
+
+          for (let y = leaf.y; y <= bottom; y++) {
+            const offset = (y * width + right) * 4;
+            overlayPixels.data[offset] = 0;
+            overlayPixels.data[offset + 1] = 255;
+            overlayPixels.data[offset + 2] = 255;
+          }
+          for (let x = leaf.x; x <= right; x++) {
+            const offset = (bottom * width + x) * 4;
+            overlayPixels.data[offset] = 0;
+            overlayPixels.data[offset + 1] = 255;
+            overlayPixels.data[offset + 2] = 255;
+          }
+        });
         segmentedContext.putImageData(segmentedPixels, 0, 0);
         overlayContext.putImageData(overlayPixels, 0, 0);
 
         setStatistics({
           ...result,
+          criterion,
           threshold,
-          minimumSize,
+          minimumSize: minimumRegionSize,
           width,
           height,
           elapsed,
@@ -525,20 +599,23 @@ export default function SplittingAndMergingPage() {
         setIsImageProcessed(true);
         setIsAnimationPlaying(true);
         window.setTimeout(() => setIsAnimationPlaying(false), 1000);
-        notifyS("Process completed.");
+        if (notifyOnSuccess) {
+          notifyS("Process completed.");
+        }
       } catch (error) {
         notifyE(`Simulation failed: ${error.message}`);
       } finally {
         setIsProcessing(false);
       }
     }, 30);
-  }, [minimumRegionSize, notifyE, notifyS, varianceThreshold]);
+  }, [criterion, minimumRegionSize, notifyE, notifyS, threshold]);
 
   useEffect(() => {
     if (
       !isImageProcessed ||
       !statistics ||
-      (statistics.threshold === varianceThreshold &&
+      (statistics.criterion === criterion &&
+        statistics.threshold === threshold &&
         statistics.minimumSize === minimumRegionSize)
     ) {
       return;
@@ -546,7 +623,7 @@ export default function SplittingAndMergingPage() {
 
     const timer = window.setTimeout(() => {
       automaticProcessTimer.current = null;
-      splitAndMerge(varianceThreshold, minimumRegionSize);
+      splitAndMerge({ notifyOnSuccess: false });
     }, 250);
     automaticProcessTimer.current = timer;
 
@@ -557,11 +634,12 @@ export default function SplittingAndMergingPage() {
       }
     };
   }, [
+    criterion,
     isImageProcessed,
     minimumRegionSize,
     splitAndMerge,
     statistics,
-    varianceThreshold,
+    threshold,
   ]);
 
   //sets variable which defines which tab is active
@@ -683,9 +761,9 @@ export default function SplittingAndMergingPage() {
 
     steps.push(
       {
-        title: "Variance Threshold",
+        title: "Homogeneity Criterion",
         content:
-          "Adjust the variance threshold. A region is split when its pixel-intensity variance is above this value; adjacent regions are merged when their combined variance is at or below it.",
+          "Choose the Homogeneity Criterion. Standard Deviation splits regions whose standard deviation exceeds the Threshold and merges adjacent regions whose combined standard deviation is at or below it. Region Mean splits regions whose maximum deviation from the region mean exceeds the Threshold and merges adjacent regions whose means differ by no more than the Threshold.",
         targetId: "std-deviation-zone",
         placement: "right",
         offset: [0, 10],
@@ -720,17 +798,17 @@ export default function SplittingAndMergingPage() {
     }
     steps.push(
       {
-        title: "Segmented Output",
+        title: "After Merging (Final Output)",
         content:
-          "The output image uses a distinct colour for each final region after splitting and merging.",
+          "This output shows the final regions after adjacent regions have been merged, with a distinct colour for each region.",
         targetId: "output-image-zone",
         placement: "top",
         offset: [0, 12],
       },
       {
-        title: "Segmentation Overlay",
+        title: "After Splitting (Quadtree)",
         content:
-          "The overlay shows the grayscale input with final region boundaries highlighted in red.",
+          "This output shows the grayscale image with quadtree partition lines for each leaf region after splitting, before merging.",
         targetId: "segmentation-overlay-zone",
         placement: "top",
         offset: [0, 12],
@@ -766,40 +844,43 @@ export default function SplittingAndMergingPage() {
   // Instructions list
   useEffect(() => {
     setInstructionsList({
-      0: [
-        "Step:1 Select one of the sample images or upload your own image using the Upload File button.",
-        "Step:2 Adjust the Variance Threshold and Minimum Region Size sliders. Working Resolution is fixed at 512 pixels.",
-        "Step:3 Click the Process button to run splitting and merging.",
-        "Step:4 Compare the segmented output with the Segmentation Overlay.",
-        "Step:5 Review the Statistics displayed after processing.",
-        "Step:6 Click the Print button to print the result.",
-        "Note: Click the Concept button to get a detailed explanation.",
-      ],
+  0: [
+    "Step:1 Select one of the sample images or upload your own image using the Upload File button.",
+    "Step:2 Choose a Homogeneity Criterion (Standard Deviation or Region Mean).",
+    "Step:3 Adjust the Threshold slider to control when regions split and merge.",
+    "Step:4 Set the Minimum Region Size slider (1–64 px) to limit how small regions can split. Working Resolution is fixed at 512 pixels.",
+    "Step:5 Click the Process button to run splitting and merging.",
+    "Step:6 Compare Output image After Splitting with Final Segmented Output image and review the Statistics displayed.",
+    "Step:7 Click the Print button to print the result.",
+    "Note: Click the Concept button to get a detailed explanation.",
+  ],
     });
   }, [setInstructionsList]);
-  const boldKeywords = [
-    "Upload File",
-    "Process",
-    "Print",
-    "Concept",
-    "Variance Threshold",
-    "σ",
-    "Minimum Region Size",
-    "Working Resolution",
-    "Segmentation Overlay",
-    "Kernel Size",
-    "Morphological Operation",
-    "Kernel Shape",
-    "Step",
-    "1",
-    "2",
-    "3",
-    "4",
-    "5",
-    "6",
-    "7",
-    "Note",
-  ];
+const boldKeywords = [
+  "Upload File",
+  "Process",
+  "Print",
+  "Concept",
+  "Homogeneity Criterion",
+  "Standard Deviation",
+  "Region Mean",
+  "Threshold",
+  "Minimum Region Size",
+  "Working Resolution",
+  "Output After Splitting image",
+  "Final Segmented Output image",
+  "Statistics",
+  "Step",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "Note",
+];
+
 
   return (
     <>
@@ -1129,21 +1210,64 @@ export default function SplittingAndMergingPage() {
                             color: "#444444",
                           }}
                         >
-                          Variance Threshold: {varianceThreshold} (σ ≈{" "}
-                          {Math.sqrt(varianceThreshold).toFixed(1)})
+                          Homogeneity Criterion:
+                        </h4>
+                        <Select
+                          aria-label="Homogeneity Criterion"
+                          value={criterion}
+                          disabled={isProcessing}
+                          onChange={(event) => {
+                            const nextCriterion = event.target.value;
+                            setCriterion(nextCriterion);
+                            setThreshold(nextCriterion === "stdDev" ? 15 : 20);
+                          }}
+                          sx={{
+                            marginBottom: "8px",
+                            border: "1px solid #1D2A6D",
+                            borderRadius: "4px",
+                            "& .MuiSelect-select": {
+                              padding: "8px 12px",
+                              color: "#1D2A6D",
+                            },
+                            "& .MuiSvgIcon-root": { color: "#1D2A6D" },
+                          }}
+                        >
+                          <MenuItem value="stdDev">
+                            Standard Deviation (σ)
+                          </MenuItem>
+                          <MenuItem value="mean">Region Mean (μ)</MenuItem>
+                        </Select>
+                                                <p style={{ margin: "0 0 8px", color: "#555" }}>
+                          {criterion === "stdDev"
+                            ? "Split if σ(R) > T · Merge if σ(R₁ ∪ R₂) ≤ T"
+                            : "Split if max|I(p) − μ(R)| > T · Merge if |μ₁ − μ₂| ≤ T"}
+                        </p>
+                        <h4
+                          style={{
+                            margin: "5px 0px",
+                            color: "#444444",
+                          }}
+                        >
+                          {criterion === "stdDev"
+                            ? "Std Deviation Threshold"
+                            : "Mean Difference Threshold"}
+                          : {threshold}
                         </h4>
                         <Slider
-                          aria-label="Variance threshold"
+                          aria-label={
+                            criterion === "stdDev"
+                              ? "Std Deviation Threshold"
+                              : "Mean Difference Threshold"
+                          }
                           min={1}
-                          max={2000}
+                          max={criterion === "stdDev" ? 80 : 100}
                           step={1}
-                          value={varianceThreshold}
+                          value={threshold}
                           valueLabelDisplay="auto"
                           disabled={isProcessing}
-                          onChange={(_, value) => {
-                            setVarianceThreshold(Number(value));
-                          }}
+                          onChange={(_, value) => setThreshold(Number(value))}
                         />
+
                       </div>
                       <div id="minimum-region-size-zone">
                         <h4
@@ -1342,7 +1466,7 @@ export default function SplittingAndMergingPage() {
                           borderTopRightRadius: 8,
                         }}
                       >
-                        <h4 style={{ margin: 0, lineHeight: 1.3 }}>Segmented Output</h4>
+                        <h4 style={{ margin: 0, lineHeight: 1.3 }}>Final Segmented Output</h4>
                       </Box>
                       <Box
                         className="region-result-viewport"
@@ -1445,8 +1569,7 @@ export default function SplittingAndMergingPage() {
                         }}
                       >
                         <h4 style={{ margin: 0, lineHeight: 1.3 }}>
-                          Segmentation Overlay
-                        </h4>
+Ouput after Splitting                        </h4>
                       </Box>
                       <Box
                         className="region-result-viewport"
