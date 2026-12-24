@@ -1,8 +1,13 @@
 import "../region_animation.css";
 import "../App.css";
 import { useEffect, useMemo, useState } from "react";
-import { OpenCvProvider } from "opencv-react";
-import { Button, DialogTitle } from "@mui/material";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+} from "@mui/material";
 import { ToastContainer } from "react-toastify";
 
 const MATRIX_SIZE = 8;
@@ -45,79 +50,45 @@ function randomInt(random, min, max) {
   return Math.floor(random() * (max - min + 1)) + min;
 }
 
-function shuffle(values, random) {
-  const result = [...values];
-  for (let index = result.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(random() * (index + 1));
-    [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
-  }
-  return result;
-}
-
 function buildMatrix(seed = 0) {
   const random = createRandom(seed);
-  const topLeftValue = randomInt(random, 1, 10);
-  const bottomRightValue = randomInt(random, 1, 10);
-  const topRightValues = shuffle([1, 4, 7, 10], random);
-  const topRightBlocks = [
-    [
-      topRightValues[0],
-      topRightValues[0],
-      topRightValues[1],
-      topRightValues[1],
-    ],
-    [
-      topRightValues[0],
-      topRightValues[0],
-      topRightValues[1],
-      topRightValues[1],
-    ],
-    [
-      topRightValues[2],
-      topRightValues[2],
-      topRightValues[3],
-      topRightValues[3],
-    ],
-    [
-      topRightValues[2],
-      topRightValues[2],
-      topRightValues[3],
-      topRightValues[3],
-    ],
-  ];
-  const bottomLeft = Array.from({ length: 4 }, () => Array(4).fill(0));
-
-  for (let blockRow = 0; blockRow < 2; blockRow += 1) {
-    for (let blockCol = 0; blockCol < 2; blockCol += 1) {
-      const low = randomInt(random, 1, 4);
-      const high = randomInt(random, 7, 10);
-      const pattern =
-        random() > 0.5
-          ? [
-            [low, high],
-            [high, low],
-          ]
-          : [
-            [high, low],
-            [low, high],
-          ];
-
-      for (let row = 0; row < 2; row += 1) {
-        for (let col = 0; col < 2; col += 1) {
-          bottomLeft[blockRow * 2 + row][blockCol * 2 + col] =
-            pattern[row][col];
-        }
-      }
+  const patternIndex = ((seed % 4) + 4) % 4;
+  const background = randomInt(random, 40, 65);
+  const foreground = randomInt(random, 195, 225);
+  const isForeground = (row, col) => {
+    if (patternIndex === 0) {
+      return (
+        ((row === 3 || row === 4) && col >= 1 && col <= 6) ||
+        ((col === 3 || col === 4) && row >= 1 && row <= 6)
+      );
     }
-  }
+    if (patternIndex === 1) {
+      return (
+        (row >= 1 && row <= 2 && col >= 1 && col <= 6) ||
+        ((col === 3 || col === 4) && row >= 1 && row <= 6)
+      );
+    }
+    if (patternIndex === 2) {
+      return (
+        (row >= 1 && row <= 6 && col >= 1 && col <= 2) ||
+        (row >= 5 && row <= 6 && col >= 1 && col <= 6)
+      );
+    }
+    return (
+      row >= 1 &&
+      row <= 6 &&
+      col >= 1 &&
+      col <= 6 &&
+      (row <= 2 || row >= 5 || col <= 2 || col >= 5)
+    );
+  };
+  const getIntensity = (base) =>
+    Math.max(0, Math.min(255, base + randomInt(random, -3, 3)));
 
   return Array.from({ length: MATRIX_SIZE }, (_, row) =>
-    Array.from({ length: MATRIX_SIZE }, (_, col) => {
-      if (row < 4 && col < 4) return topLeftValue;
-      if (row < 4) return topRightBlocks[row][col - 4];
-      if (col < 4) return bottomLeft[row - 4][col];
-      return bottomRightValue;
-    }),
+    Array.from({ length: MATRIX_SIZE }, (_, col) =>
+      getIntensity(isForeground(row, col) ? foreground : background),
+    ),
   );
 }
 
@@ -132,26 +103,35 @@ function getStandardDeviation(values) {
   return Math.sqrt(variance);
 }
 
-function getDynamicThreshold(matrix) {
-  const topRightDeviation = getStandardDeviation(
-    getRegionValues(matrix, 0, 4, 4),
-  );
-  const bottomLeftBlockDeviations = [
-    getStandardDeviation(getRegionValues(matrix, 4, 0, 2)),
-    getStandardDeviation(getRegionValues(matrix, 4, 2, 2)),
-    getStandardDeviation(getRegionValues(matrix, 6, 0, 2)),
-    getStandardDeviation(getRegionValues(matrix, 6, 2, 2)),
-  ];
-  const smallestRecursiveDeviation = Math.min(...bottomLeftBlockDeviations);
-  const threshold = Math.min(
-    topRightDeviation * 0.55,
-    smallestRecursiveDeviation * 0.75,
-  );
-
-  return Number(Math.max(0.5, threshold).toFixed(2));
+function getRegionMetrics(values) {
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  return {
+    mean,
+    sigma: getStandardDeviation(values),
+    maxDeviation: Math.max(...values.map((value) => Math.abs(value - mean))),
+  };
 }
 
-function buildSplitSteps(matrix, threshold) {
+function getDynamicThreshold(matrix) {
+  const quadrantDeviations = [
+    [0, 0],
+    [0, 4],
+    [4, 0],
+    [4, 4],
+  ].map(([row, col]) =>
+    getStandardDeviation(getRegionValues(matrix, row, col, 4)),
+  );
+  const mixedQuadrantDeviation = Math.min(
+    ...quadrantDeviations.filter((deviation) => deviation > 10),
+  );
+  const suggestedThreshold = Number.isFinite(mixedQuadrantDeviation)
+    ? mixedQuadrantDeviation * 0.3
+    : 20;
+
+  return Math.round(Math.max(15, Math.min(25, suggestedThreshold)));
+}
+
+function buildSplitSteps(matrix, threshold, criterion) {
   const steps = [];
   const colorMap = new Map([["R0", REGION_COLORS[0]]]);
   const tree = {
@@ -165,8 +145,10 @@ function buildSplitSteps(matrix, threshold) {
 
   const recursiveSplit = (node) => {
     const values = getRegionValues(matrix, node.x, node.y, node.size);
-    const sigma = getStandardDeviation(values);
-    const shouldSplit = sigma > threshold && node.size > 1;
+    const metrics = getRegionMetrics(values);
+    const splitMetric =
+      criterion === "mean" ? metrics.maxDeviation : metrics.sigma;
+    const shouldSplit = splitMetric > threshold && node.size > 1;
 
     steps.push({
       type: shouldSplit ? "split" : "homogeneous",
@@ -174,7 +156,8 @@ function buildSplitSteps(matrix, threshold) {
       x: node.x,
       y: node.y,
       size: node.size,
-      sigma,
+      criterion,
+      ...metrics,
       childIds: shouldSplit ? [] : undefined,
     });
 
@@ -211,7 +194,8 @@ function buildSplitSteps(matrix, threshold) {
       x: node.x,
       y: node.y,
       size: node.size,
-      sigma,
+      criterion,
+      ...metrics,
       childIds: children.map((child) => child.id),
     });
     children.forEach(recursiveSplit);
@@ -221,13 +205,14 @@ function buildSplitSteps(matrix, threshold) {
       x: node.x,
       y: node.y,
       size: node.size,
-      sigma,
+      criterion,
+      ...metrics,
       childIds: children.map((child) => child.id),
     });
   };
 
   recursiveSplit(tree);
-  steps.push(...buildMergeSteps(matrix, threshold, tree, colorMap));
+  steps.push(...buildMergeSteps(matrix, threshold, tree, colorMap, criterion));
   return { steps, tree, colorMap };
 }
 
@@ -246,13 +231,6 @@ function getRegionCells(region) {
   }
 
   return cells;
-}
-
-function getMeanFromCells(matrix, cells) {
-  return (
-    cells.reduce((sum, cell) => sum + matrix[cell.row][cell.col], 0) /
-    cells.length
-  );
 }
 
 function areRegionGroupsAdjacent(leftGroup, rightGroup) {
@@ -288,7 +266,7 @@ function getSharedParentId(regionIds) {
   return "R0";
 }
 
-function buildMergeSteps(matrix, threshold, tree, colorMap) {
+function buildMergeSteps(matrix, threshold, tree, colorMap, criterion) {
   const leafRegions = getLeafRegions(tree);
   let mergeCount = 0;
   let groups = leafRegions.map((region) => {
@@ -297,7 +275,9 @@ function buildMergeSteps(matrix, threshold, tree, colorMap) {
       label: region.id,
       leafIds: [region.id],
       cells,
-      mean: getMeanFromCells(matrix, cells),
+      ...getRegionMetrics(
+        cells.map(({ row, col }) => matrix[row][col]),
+      ),
     };
   });
   const checkedPairs = new Set();
@@ -328,14 +308,20 @@ function buildMergeSteps(matrix, threshold, tree, colorMap) {
         checkedPairs.add(pairKey);
         hasMoreDecisions = true;
 
-        const difference = Math.abs(leftGroup.mean - rightGroup.mean);
-        const allowed = difference <= threshold;
+        const mergedCells = [...leftGroup.cells, ...rightGroup.cells];
+        const mergedMetrics = getRegionMetrics(
+          mergedCells.map(({ row, col }) => matrix[row][col]),
+        );
+        const meanDiff = Math.abs(leftGroup.mean - rightGroup.mean);
+        const allowed =
+          criterion === "mean"
+            ? meanDiff <= threshold
+            : mergedMetrics.sigma <= threshold;
         const mergedId = allowed ? `M${mergeCount + 1}` : undefined;
         const mergedColor = allowed
           ? REGION_COLORS[(colorMap.size + mergeCount) % REGION_COLORS.length]
           : undefined;
         const mergedLeafIds = [...leftGroup.leafIds, ...rightGroup.leafIds];
-        const mergedCells = [...leftGroup.cells, ...rightGroup.cells];
 
         mergeSteps.push({
           type: "merge",
@@ -344,9 +330,14 @@ function buildMergeSteps(matrix, threshold, tree, colorMap) {
           rightLabel: rightGroup.label,
           leftIds: leftGroup.leafIds,
           rightIds: rightGroup.leafIds,
+          criterion,
+          leftSigma: leftGroup.sigma,
+          rightSigma: rightGroup.sigma,
+          combinedSigma: mergedMetrics.sigma,
           leftMean: leftGroup.mean,
           rightMean: rightGroup.mean,
-          difference,
+          meanDiff,
+          ...mergedMetrics,
           threshold,
           allowed,
           mergedId,
@@ -363,7 +354,7 @@ function buildMergeSteps(matrix, threshold, tree, colorMap) {
             label: mergedId,
             leafIds: mergedLeafIds,
             cells: mergedCells,
-            mean: getMeanFromCells(matrix, mergedCells),
+            ...mergedMetrics,
           });
         }
 
@@ -375,7 +366,7 @@ function buildMergeSteps(matrix, threshold, tree, colorMap) {
     }
   }
 
-  mergeSteps.push({ type: "complete", nodeId: "final" });
+  mergeSteps.push({ type: "complete", nodeId: "final", criterion });
   return mergeSteps;
 }
 
@@ -590,6 +581,7 @@ function MatrixView({
   currentStepData = null,
   colorMap = new Map(),
   animated = false,
+  grayscale = false,
 }) {
   return (
     <div
@@ -604,7 +596,9 @@ function MatrixView({
             className={`matrix-cell-region ${animated ? "matrix-animate" : ""}`}
             style={{
               animationDelay: `${rowIndex * 0.08}s`,
-              ...(!animated
+              ...(grayscale
+                ? { backgroundColor: `rgb(${cell}, ${cell}, ${cell})` }
+                : !animated
                 ? getCellRegionStyle(
                   rowIndex,
                   cellIndex,
@@ -615,8 +609,9 @@ function MatrixView({
                 )
                 : {}),
             }}
+            title={`Row ${rowIndex + 1}, Column ${cellIndex + 1}, Intensity ${cell}`}
           >
-            {cell}
+            {grayscale ? null : cell}
           </div>
         )),
       )}
@@ -719,13 +714,23 @@ function ExplanationBox({ step, stepNumber, threshold, isCollapsed, onToggle }) 
         <p>
           Current Regions: {step.leftLabel} and {step.rightLabel}
         </p>
-        <p>
-          Mean({step.leftLabel}) = {step.leftMean.toFixed(2)}
-        </p>
-        <p>
-          Mean({step.rightLabel}) = {step.rightMean.toFixed(2)}
-        </p>
-        <p>Mean Difference = {step.difference.toFixed(2)}</p>
+        {step.criterion === "mean" ? (
+          <>
+            <p>
+              Region Mean (μ) of {step.leftLabel} = {step.leftMean.toFixed(2)}
+            </p>
+            <p>
+              Region Mean (μ) of {step.rightLabel} = {step.rightMean.toFixed(2)}
+            </p>
+            <p>Mean Difference |μ₁ − μ₂| = {step.meanDiff.toFixed(2)}</p>
+          </>
+        ) : (
+          <>
+            <p>Standard Deviation σ({step.leftLabel}) = {step.leftSigma.toFixed(2)}</p>
+            <p>Standard Deviation σ({step.rightLabel}) = {step.rightSigma.toFixed(2)}</p>
+            <p>Combined σ = {step.combinedSigma.toFixed(2)}</p>
+          </>
+        )}
         <p>Threshold = {step.threshold.toFixed(2)}</p>
         <p>
           Decision:{" "}
@@ -748,18 +753,30 @@ function ExplanationBox({ step, stepNumber, threshold, isCollapsed, onToggle }) 
       </>
     );
   } else {
-    const relation = step.sigma > threshold ? ">" : "<=";
+    const isMeanCriterion = step.criterion === "mean";
+    const splitMetric = isMeanCriterion ? step.maxDeviation : step.sigma;
+    const relation = splitMetric > threshold ? ">" : "≤";
+    const metricName = isMeanCriterion
+      ? "Max |I(p) − μ|"
+      : "S.D. (σ)";
     content = (
       <>
         <h2>Step {stepNumber}</h2>
         <p>Checking region {step.nodeId}</p>
-        <p>Standard deviation = {step.sigma.toFixed(2)}</p>
-        <p>Threshold = {threshold.toFixed(2)}</p>
+        {isMeanCriterion ? (
+          <>
+            <p>Region Mean (μ) = {step.mean.toFixed(2)}</p>
+            <p>Max |I(p) − μ| = {step.maxDeviation.toFixed(2)}</p>
+          </>
+        ) : (
+          <p>Standard Deviation (σ) = {step.sigma.toFixed(2)}</p>
+        )}
+        <p>Threshold (T) = {threshold.toFixed(2)}</p>
         {step.type === "split" && (
           <>
             <p>
-              Since: sigma {relation} threshold, region {step.nodeId} is not
-              homogeneous.
+              Since: {metricName} {relation} T, region {step.nodeId} is
+              not homogeneous.
             </p>
             <p>Region {step.nodeId} flashes before its child regions appear.</p>
           </>
@@ -771,8 +788,10 @@ function ExplanationBox({ step, stepNumber, threshold, isCollapsed, onToggle }) 
         )}
         {step.type === "homogeneous" && (
           <p>
-            Since: sigma {relation} threshold, region {step.nodeId} is
-            homogeneous. No further splitting required.
+            Since: {metricName} {relation} T, region {step.nodeId} is
+            {splitMetric <= threshold
+              ? " homogeneous. No further splitting required."
+              : " not homogeneous."}
           </p>
         )}
         {step.type === "merged" && (
@@ -964,15 +983,17 @@ export default function SplitAndMerge({ handleClose3Modal }) {
   const [threshold, setThreshold] = useState(() =>
     getDynamicThreshold(buildMatrix(0)),
   );
+  const [criterion, setCriterion] = useState("stdDev");
   const [generation, setGeneration] = useState(0);
   const [currentStep, setCurrentStep] = useState(-1);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
-  const [autoPlayInterval, setAutoPlayInterval] = useState(1200);
+  const [speed, setSpeed] = useState(1.5);
   const [isExplanationCollapsed, setIsExplanationCollapsed] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(false);
 
   const { steps, tree, colorMap } = useMemo(
-    () => buildSplitSteps(original, threshold),
-    [original, threshold],
+    () => buildSplitSteps(original, threshold, criterion),
+    [original, threshold, criterion],
   );
   const currentStepData = currentStep >= 0 ? steps[currentStep] : null;
   const statuses = getStatusesForStep(steps, currentStep, tree);
@@ -1028,13 +1049,12 @@ export default function SplitAndMerge({ handleClose3Modal }) {
         }
         return prev + 1;
       });
-    }, autoPlayInterval);
+    }, 1800 / speed);
 
     return () => clearInterval(timer);
-  }, [autoPlayInterval, isAutoPlaying, steps.length]);
+  }, [isAutoPlaying, speed, steps.length]);
 
   return (
-    <OpenCvProvider>
       <div id="main-box-region">
         <DialogTitle id="instructions-dialog-title" className="rle-titlebar">
           <div
@@ -1056,20 +1076,16 @@ export default function SplitAndMerge({ handleClose3Modal }) {
             }}
           >
             <Button
-              onClick={() => {
-                handleClose3Modal();
-              }}
-              color="primary"
-              style={{ backgroundColor: "beige", marginRight: "10px" }}
+              className="sim-button-secondary"
+              onClick={() => setShowInstructions(true)}
             >
               Instruction
             </Button>
             <Button
+              className="sim-button-secondary"
               onClick={() => {
                 handleClose3Modal();
               }}
-              color="primary"
-              style={{ backgroundColor: "beige", marginRight: "10px" }}
             >
               Close
             </Button>
@@ -1077,62 +1093,147 @@ export default function SplitAndMerge({ handleClose3Modal }) {
         </DialogTitle>
         <div id="split-merge-layout">
           <aside id="split-merge-left-panel">
-            <div id="generate-box-region">
+
+            <section
+              className="threshold-card-region"
+              aria-labelledby="input-parameter-heading"
+            >
+              <h2
+                id="input-parameter-heading"
+                className="input-parameter-title-region"
+              >
+                Input Parameter
+              </h2>
               <div className="generate-card-region">
-                <h2>Generate Matrix</h2>
-                <Button className="tool_btn" onClick={handleGenerateMatrix}>
+                <h2>Generate Image (Matrix) </h2>
+                <Button
+                  className="tool_btn sim-button-primary"
+                  onClick={handleGenerateMatrix}
+                >
                   Generate Matrix
                 </Button>
               </div>
-            </div>
+              <label
+                className="criterion-select-label-region"
+                htmlFor="homogeneity-criterion"
+              >
+                Homogeneity Criterion
+              </label>
+              <select
+                id="homogeneity-criterion"
+                className="criterion-select-region"
+                value={criterion}
+                onChange={(event) => {
+                  setCriterion(event.target.value);
+                  setCurrentStep(-1);
+                  setIsAutoPlaying(false);
+                }}
+              >
+                <option value="stdDev">Standard Deviation (σ)</option>
+                <option value="mean">Region Mean (μ)</option>
+              </select>
 
-            <section className="threshold-card-region" aria-labelledby="threshold-heading">
-              <h2 id="threshold-heading">Threshold</h2>
-              <p>Suggested Threshold: {threshold.toFixed(2)}</p>
+              <section
+                className="criteria-rule-card-region"
+                aria-live="polite"
+                aria-label="Active criteria rule"
+              >
+                <h3>Active Criteria Rule</h3>
+               
+                {criterion === "mean" ? (
+                  <>
+                    <p>Split: max|I(p) − μ(R)| &gt; T</p>
+                    <p>Merge: |μ₁ − μ₂| ≤ T</p>
+                  </>
+                ) : (
+                  <>
+                    <p>Split: σ(R) &gt; T</p>
+                    <p>Merge: σ(R₁ ∪ R₂) ≤ T</p>
+                  </>
+                )}
+              </section>
+
+              <h2 id="threshold-heading">
+                {criterion === "mean"
+                  ? "Region Mean Threshold:"
+                  : "Std Deviation Threshold:"}{" "}
+                {threshold}
+              </h2>
+
+              <input
+                className="threshold-slider-region"
+                type="range"
+                min="1"
+                max="80"
+                step="1"
+                value={threshold}
+                onChange={(event) => {
+                  setThreshold(Number(event.target.value));
+                  setCurrentStep(-1);
+                  setIsAutoPlaying(false);
+                }}
+                aria-label={
+                  criterion === "mean"
+                    ? "Region mean threshold"
+                    : "Standard deviation threshold"
+                }
+              />
             </section>
+
+
 
             <section className="control-panel-region" aria-labelledby="simulation-controls-heading">
               <h2 id="simulation-controls-heading">Simulation Controls</h2>
               <div className="control-buttons">
-                <button id="reset-btn" onClick={handleReset}>
+                <button
+                  id="reset-btn"
+                  className="sim-button-secondary"
+                  onClick={handleReset}
+                >
                   <span>↻</span>
                   <span>Reset</span>
                 </button>
 
-                <button onClick={handlePreviousStep} disabled={currentStep < 0}>
-                  <span>⬅</span>
+                <button
+                  className="sim-button-secondary"
+                  onClick={handlePreviousStep}
+                  disabled={currentStep < 0}
+                >
+                  <span>←</span>
                   <span>Previous</span>
                 </button>
 
                 <button
                   id="next-btn"
+                  className="sim-button-primary"
                   onClick={handleNextStep}
                   disabled={currentStep >= steps.length - 1}
                 >
-                  <span>➡</span>
+                  <span> →</span>
                   <span>Next</span>
                 </button>
 
                 <button
+                  className="sim-button-primary"
                   onClick={() => setIsAutoPlaying((prev) => !prev)}
                   disabled={currentStep >= steps.length - 1}
                 >
-                  <span>▶</span>
-                  <span>{isAutoPlaying ? "Pause" : "Auto Play"}</span>
+                  
+                  <span>{isAutoPlaying ? "❚❚ Pause" : "▷ Auto Play"}</span>
                 </button>
               </div>
               <label className="autoplay-speed-region" htmlFor="autoplay-speed">
-                <span className="autoplay-speed-title-region">Speed</span>
+                <span className="autoplay-speed-title-region">
+                  Speed: {speed.toFixed(1)}×
+                </span>
                 <input
                   id="autoplay-speed"
                   type="range"
-                  min="600"
-                  max="1800"
-                  step="50"
-                  value={autoPlayInterval}
-                  onChange={(event) =>
-                    setAutoPlayInterval(Number(event.target.value))
-                  }
+                  min="1"
+                  max="5"
+                  step="0.5"
+                  value={speed}
+                  onChange={(event) => setSpeed(Number(event.target.value))}
                   aria-label="Auto Play speed"
                 />
               </label>
@@ -1145,10 +1246,10 @@ export default function SplitAndMerge({ handleClose3Modal }) {
                 <div id="left-image-box-region">
 
                   <div id="head-image-temp">
-                    <h1>Input Image Matrix</h1>
+                    <h1>Input Grayscale Image</h1>
                   </div>
                   <div id="original-image-temp">
-                    <MatrixView matrix={original} animated />
+                    <MatrixView matrix={original} grayscale />
                   </div>
                 </div>
 
@@ -1156,7 +1257,13 @@ export default function SplitAndMerge({ handleClose3Modal }) {
 
                 <div id="right-image-box-region">
                   <div id="head-image-temp">
-                    <h1>Region Splitting Process</h1>
+                    <h1>
+                      {currentStepData?.type === "merge"
+                        ? "Region Merging Process"
+                        : currentStepData?.type === "complete"
+                          ? "Final Merged Segmentation"
+                          : "Region Splitting Process"}
+                    </h1>
                   </div>
                   <div id="animated-image-temp-region">
                     <MatrixView
@@ -1208,8 +1315,73 @@ export default function SplitAndMerge({ handleClose3Modal }) {
             </div>
           </main>
         </div>
+        <Dialog
+          open={showInstructions}
+          onClose={() => setShowInstructions(false)}
+          maxWidth="sm"
+          fullWidth
+          aria-labelledby="split-merge-instructions-title"
+        >
+          <DialogTitle id="split-merge-instructions-title">
+            Region Splitting and Merging Instructions
+          </DialogTitle>
+          <DialogContent dividers>
+            <ol>
+              <li>
+                <strong>Generate Matrix:</strong> Select Generate Matrix to
+                create the next geometric grayscale shape.
+              </li>
+              <li>
+                <strong>Homogeneity Criterion:</strong> Choose Standard
+                Deviation (σ) or Region Mean (μ) to select the split and merge
+                rules.
+              </li>
+              <li>
+                <strong>Threshold (T):</strong> Adjust T to control how strict
+                the active homogeneity rule is.
+              </li>
+              <li>
+                <strong>Simulation Controls:</strong> Use Next, Previous, Reset,
+                and Auto Play to inspect each processing step and adjust
+                playback speed.
+              </li>
+              <li>
+                <strong>The 3 Matrices:</strong>
+                <ul>
+                  <li>
+                    Grayscale Input shows the 8 × 8 image; hover over a cell to
+                    inspect its intensity.
+                  </li>
+                  <li>
+                    Valued Intensity Matrix shows exact values and live region
+                    colors.
+                  </li>
+                  <li>
+                    Region Labels shows IDs such as R0 and merged labels such
+                    as M1 and M2.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong>Border Colors:</strong> Yellow = Testing, Red = Split,
+                Green = Homogeneous, Blue = Merged.
+              </li>
+              <li>
+                <strong>Recursive Quadtree:</strong> Follow how regions
+                subdivide and how each decision relates to the tree.
+              </li>
+            </ol>
+          </DialogContent>
+          <DialogActions>
+            <Button
+              className="sim-button-primary"
+              onClick={() => setShowInstructions(false)}
+            >
+              Close
+            </Button>
+          </DialogActions>
+        </Dialog>
         <ToastContainer position="bottom-left" />
       </div>
-    </OpenCvProvider>
   );
 }
