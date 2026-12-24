@@ -212,6 +212,11 @@ function buildSplitSteps(matrix, threshold, criterion) {
   };
 
   recursiveSplit(tree);
+  steps.push({
+    type: "splitComplete",
+    nodeId: "split-complete",
+    criterion,
+  });
   steps.push(...buildMergeSteps(matrix, threshold, tree, colorMap, criterion));
   return { steps, tree, colorMap };
 }
@@ -366,6 +371,11 @@ function buildMergeSteps(matrix, threshold, tree, colorMap, criterion) {
     }
   }
 
+  mergeSteps.push({
+    type: "mergeComplete",
+    nodeId: "merge-complete",
+    criterion,
+  });
   mergeSteps.push({ type: "complete", nodeId: "final", criterion });
   return mergeSteps;
 }
@@ -709,6 +719,9 @@ function ExplanationBox({ step, stepNumber, threshold, isCollapsed, onToggle }) 
   } else if (step.type === "merge") {
     content = (
       <>
+        <h3 className="explanation-phase-heading-region explanation-phase-merging-region">
+          Region Merging
+        </h3>
         <h2>Step {stepNumber}</h2>
         <p>Checking Merge</p>
         <p>
@@ -732,12 +745,40 @@ function ExplanationBox({ step, stepNumber, threshold, isCollapsed, onToggle }) 
           </>
         )}
         <p>Threshold = {step.threshold.toFixed(2)}</p>
-        <p>
-          Decision:{" "}
+        <p
+          className={
+            step.allowed
+              ? "explanation-result-success-region"
+              : "explanation-result-denied-region"
+          }
+        >
           {step.allowed
-            ? `Merged Successfully as ${step.mergedId}`
-            : "Cannot Merge. Regions remain separate."}
+            ? `✓ Merged successfully as ${step.mergedId}`
+            : "✕ Not merged; the regions remain separate."}
         </p>
+      </>
+    );
+  } else if (step.type === "splitComplete") {
+    content = (
+      <>
+        <h3 className="explanation-phase-heading-region explanation-phase-complete-region">
+          Region Splitting Complete
+        </h3>
+        <h2>Step {stepNumber}</h2>
+        <p>
+          Quadtree splitting is complete. Adjacent regions will now be checked
+          for merging.
+        </p>
+      </>
+    );
+  } else if (step.type === "mergeComplete") {
+    content = (
+      <>
+        <h3 className="explanation-phase-heading-region explanation-phase-complete-region">
+          Region Merging Complete
+        </h3>
+        <h2>Step {stepNumber}</h2>
+        <p>All adjacent-region merge checks are complete.</p>
       </>
     );
   } else if (step.type === "complete") {
@@ -761,6 +802,9 @@ function ExplanationBox({ step, stepNumber, threshold, isCollapsed, onToggle }) 
       : "S.D. (σ)";
     content = (
       <>
+        <h3 className="explanation-phase-heading-region explanation-phase-splitting-region">
+          Region Splitting
+        </h3>
         <h2>Step {stepNumber}</h2>
         <p>Checking region {step.nodeId}</p>
         {isMeanCriterion ? (
@@ -778,20 +822,21 @@ function ExplanationBox({ step, stepNumber, threshold, isCollapsed, onToggle }) 
               Since: {metricName} {relation} T, region {step.nodeId} is
               not homogeneous.
             </p>
-            <p>Region {step.nodeId} flashes before its child regions appear.</p>
+            <p className="explanation-result-success-region">
+              ✓ Split approved for region {step.nodeId}; child regions will
+              appear next.
+            </p>
           </>
         )}
         {step.type === "children" && (
-          <p>
-            Region {step.nodeId} splits into: {step.childIds.join(", ")}
+          <p className="explanation-result-success-region">
+            ✓ Region {step.nodeId} splits into: {step.childIds.join(", ")}
           </p>
         )}
         {step.type === "homogeneous" && (
-          <p>
-            Since: {metricName} {relation} T, region {step.nodeId} is
-            {splitMetric <= threshold
-              ? " homogeneous. No further splitting required."
-              : " not homogeneous."}
+          <p className="explanation-result-denied-region">
+            ✕ Split denied: region {step.nodeId} is homogeneous; no further
+            splitting is required.
           </p>
         )}
         {step.type === "merged" && (
@@ -986,6 +1031,7 @@ export default function SplitAndMerge({ handleClose3Modal }) {
   const [criterion, setCriterion] = useState("stdDev");
   const [generation, setGeneration] = useState(0);
   const [currentStep, setCurrentStep] = useState(-1);
+  const [hasStarted, setHasStarted] = useState(false);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [speed, setSpeed] = useState(1.5);
   const [isExplanationCollapsed, setIsExplanationCollapsed] = useState(false);
@@ -1030,6 +1076,7 @@ export default function SplitAndMerge({ handleClose3Modal }) {
   }
 
   function handleNextStep() {
+    setHasStarted(true);
     setCurrentStep((prev) => Math.min(steps.length - 1, prev + 1));
   }
 
@@ -1215,7 +1262,10 @@ export default function SplitAndMerge({ handleClose3Modal }) {
 
                 <button
                   className="sim-button-primary"
-                  onClick={() => setIsAutoPlaying((prev) => !prev)}
+                  onClick={() => {
+                    setHasStarted(true);
+                    setIsAutoPlaying((prev) => !prev);
+                  }}
                   disabled={currentStep >= steps.length - 1}
                 >
                   
@@ -1230,7 +1280,7 @@ export default function SplitAndMerge({ handleClose3Modal }) {
                   id="autoplay-speed"
                   type="range"
                   min="1"
-                  max="5"
+                  max="50"
                   step="0.5"
                   value={speed}
                   onChange={(event) => setSpeed(Number(event.target.value))}
@@ -1240,9 +1290,21 @@ export default function SplitAndMerge({ handleClose3Modal }) {
             </section>
           </aside>
 
-          <main id="split-merge-right-panel">
+          <main
+            id="split-merge-right-panel"
+            className={
+              hasStarted ? undefined : "split-merge-right-panel-initial"
+            }
+          >
             <div id="image-and-explanation-box-region">
-              <div id="image-box-region">
+              <div
+                id="image-box-region"
+                className={
+                  hasStarted
+                    ? "image-box-region-started"
+                    : "image-box-region-initial"
+                }
+              >
                 <div id="left-image-box-region">
 
                   <div id="head-image-temp">
@@ -1276,22 +1338,26 @@ export default function SplitAndMerge({ handleClose3Modal }) {
                   </div>
                 </div>
 
-                <div id="nomenclature-arrow-region">&#129066;</div>
+                {hasStarted && (
+                  <>
+                    <div id="nomenclature-arrow-region">&#129066;</div>
 
-                <div id="nomenclature-image-box-region">
-                  <div id="head-image-temp">
-                    <h1>Region Labels</h1>
-                  </div>
-                  <div id="nomenclature-image-temp-region">
-                    <NomenclatureMatrixView
-                      cellRegionMap={cellRegionMap}
-                      activeRegions={displayRegions}
-                      statuses={statuses}
-                      currentStepData={currentStepData}
-                      colorMap={effectiveColorMap}
-                    />
-                  </div>
-                </div>
+                    <div id="nomenclature-image-box-region">
+                      <div id="head-image-temp">
+                        <h1>Region Labels</h1>
+                      </div>
+                      <div id="nomenclature-image-temp-region">
+                        <NomenclatureMatrixView
+                          cellRegionMap={cellRegionMap}
+                          activeRegions={displayRegions}
+                          statuses={statuses}
+                          currentStepData={currentStepData}
+                          colorMap={effectiveColorMap}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
               <ExplanationBox
                 step={currentStepData}
@@ -1302,17 +1368,19 @@ export default function SplitAndMerge({ handleClose3Modal }) {
               />
             </div>
 
-            <div id="tree-container-region">
-              <h1>Recursive Quadtree Representation</h1>
-              <QuadtreeView
-                tree={tree}
-                steps={steps}
-                currentStep={currentStep}
-                statuses={statuses}
-                currentStepData={currentStepData}
-                colorMap={effectiveColorMap}
-              />
-            </div>
+            {hasStarted && (
+              <div id="tree-container-region">
+                <h1>Recursive Quadtree Representation</h1>
+                <QuadtreeView
+                  tree={tree}
+                  steps={steps}
+                  currentStep={currentStep}
+                  statuses={statuses}
+                  currentStepData={currentStepData}
+                  colorMap={effectiveColorMap}
+                />
+              </div>
+            )}
           </main>
         </div>
         <Dialog
@@ -1320,13 +1388,23 @@ export default function SplitAndMerge({ handleClose3Modal }) {
           onClose={() => setShowInstructions(false)}
           maxWidth="sm"
           fullWidth
+          style={{ height: "80%" }}
           aria-labelledby="split-merge-instructions-title"
         >
-          <DialogTitle id="split-merge-instructions-title">
+          <DialogTitle
+            id="split-merge-instructions-title"
+            className="split-merge-instructions-title"
+          >
             Region Splitting and Merging Instructions
           </DialogTitle>
-          <DialogContent dividers>
-            <ol>
+          <DialogContent style={{ paddingTop: "10px" }}>
+            <ol
+              style={{
+                lineHeight: "1.8",
+                paddingLeft: "1.5rem",
+                textAlign: "justify",
+              }}
+            >
               <li>
                 <strong>Generate Matrix:</strong> Select Generate Matrix to
                 create the next geometric grayscale shape.
@@ -1374,8 +1452,15 @@ export default function SplitAndMerge({ handleClose3Modal }) {
           </DialogContent>
           <DialogActions>
             <Button
-              className="sim-button-primary"
               onClick={() => setShowInstructions(false)}
+              color="primary"
+              style={{
+                borderRadius: "20px",
+                backgroundColor: "#162882ff",
+                color: "#ffffffff",
+                width: "100px",
+                height: "40px",
+              }}
             >
               Close
             </Button>

@@ -30,6 +30,15 @@
   color: #fff;
 }
 
+.split-merge-instructions-title {
+  background-color: #1d2a6d;
+  color: #fff5ee;
+  text-align: center;
+  padding: 10px;
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
 #split-merge-layout {
   display: grid;
   grid-template-columns: minmax(240px, 0.36fr) minmax(0, 1fr);
@@ -370,6 +379,12 @@
   scrollbar-width: thin;
 }
 
+#split-merge-right-panel.split-merge-right-panel-initial {
+  align-self: start;
+  height: auto;
+  overflow: visible;
+}
+
 #split-merge-right-panel::-webkit-scrollbar {
   width: 8px;
 }
@@ -407,6 +422,10 @@
   gap: 10px;
   width: 100%;
   min-width: 0;
+}
+
+#image-box-region.image-box-region-initial {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
 #left-image-box-region,
@@ -564,12 +583,41 @@
   text-align: center;
 }
 
+.explanation-phase-heading-region {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+}
+
+
+.explanation-phase-splitting-region, .explanation-phase-merging-region {
+  color: #000000;
+text-align: center !important;
+  font-weight: 700;
+  
+}
+
+.explanation-phase-complete-region {
+  color: #000;
+}
+
 #explanation-box p {
   max-width: 900px;
   margin: 6px auto;
   color: #374151;
   line-height: 1.45;
   text-align: center;
+}
+
+#explanation-box .explanation-result-success-region {
+  color: #15803d;
+  font-weight: 700;
+}
+
+#explanation-box .explanation-result-denied-region {
+  color: #b91c1c;
+  font-weight: 700;
 }
 
 /* Separate quadtree section */
@@ -751,6 +799,10 @@
   #image-box-region {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+
+  #image-box-region.image-box-region-initial {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   #left-image-box-region,
